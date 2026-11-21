@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./**/node_modules/**)",
+      "Read(./gas/dist/**)",
+      "Read(./web/dist/**)",
+      "Read(./gas/.local-drive/**)"
+    ]
+  }
+}

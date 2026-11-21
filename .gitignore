@@ -30,3 +30,6 @@ credentials*.json
 *-debug.log
 e2e/dev-server.log
 portfolio/
+# Claude Code の個人設定
+CLAUDE.local.md
+.claude/settings.local.json

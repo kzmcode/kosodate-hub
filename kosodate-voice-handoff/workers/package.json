@@ -1,0 +1,25 @@
+{
+  "name": "kosodate-voice-worker",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "check": "tsc --noEmit",
+    "test": "node --test test/*.test.ts test/*.test.mjs",
+    "test:emu": "node scripts/with-firestore-emulator.mjs node --test test/emulator/*.emu.test.ts",
+    "bench": "node scripts/bench-crypto.mjs",
+    "issue:siri": "node scripts/issue-credential.mjs siri",
+    "issue:alexa": "node scripts/issue-credential.mjs alexa",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261101.0",
+    "@types/node": "^22.0.0",
+    "typescript": "5.9.3",
+    "wrangler": "^4.40.0"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

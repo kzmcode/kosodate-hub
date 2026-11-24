@@ -1,0 +1,41 @@
+{
+  "baseUrl": "https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev",
+  "headers": {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer DEVICE_TOKEN_SET_MANUALLY_ON_IPHONE"
+  },
+  "idempotencyKeyRecipe": "{現在の日付}-{乱数100000-999999}（8〜128文字・形式自由） 例: 2026/11/17 18:05-583920",
+  "examples": [
+    {
+      "name": "ミルク記録",
+      "method": "POST",
+      "path": "/v1/voice/events",
+      "body": {"eventType": "feeding", "details": {"feedingMode": "formula", "amountMl": 120}, "idempotencyKey": "20261112-1430-4123-8456-123456789012"},
+      "speechOnSuccess": "ミルク120ミリを記録しました"
+    },
+    {
+      "name": "おむつ記録",
+      "method": "POST",
+      "path": "/v1/voice/events",
+      "body": {"eventType": "diaper", "details": {"diaperKind": "wet"}, "idempotencyKey": "20261112-1431-4123-8456-123456789013"},
+      "speechOnSuccess": "おむつ、おしっこを記録しました"
+    },
+    {
+      "name": "寝たよ",
+      "method": "POST",
+      "path": "/v1/voice/events",
+      "body": {"eventType": "sleep_start", "details": {}, "idempotencyKey": "20261112-1432-4123-8456-123456789014"},
+      "speechOnSuccess": "寝たことを記録しました"
+    },
+    {
+      "name": "起きたよ",
+      "method": "POST",
+      "path": "/v1/voice/events",
+      "body": {"eventType": "sleep_end", "details": {}, "idempotencyKey": "20261112-1533-4123-8456-123456789015"},
+      "speechOnSuccess": "起きたことを記録しました。1時間寝ていました"
+    },
+    {"name": "最後のミルク", "method": "GET", "path": "/v1/voice/last?type=feeding"},
+    {"name": "最後のおむつ", "method": "GET", "path": "/v1/voice/last?type=diaper"},
+    {"name": "ねんね状況", "method": "GET", "path": "/v1/voice/last?type=sleep"}
+  ]
+}

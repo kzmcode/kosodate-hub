@@ -1,0 +1,57 @@
+{
+  "locale": "ja-JP",
+  "timeZone": "Asia/Tokyo",
+  "cases": [
+    {
+      "id": "V-01",
+      "platform": "siri",
+      "phrase": "Hey Siri、ミルク記録",
+      "followUp": "120",
+      "request": {"eventType": "feeding", "details": {"feedingMode": "formula", "amountMl": 120}},
+      "responseExample": "ミルク120ミリを記録しました"
+    },
+    {
+      "id": "V-01-A",
+      "platform": "alexa",
+      "phrase": "アレクサ、こそだて きろくを開いて。ミルクを120ミリ記録して",
+      "intent": "RecordFeedingIntent",
+      "slots": {"amountMl": "120"},
+      "request": {"eventType": "feeding", "details": {"feedingMode": "formula", "amountMl": 120}}
+    },
+    {
+      "id": "V-02",
+      "platform": "both",
+      "phrase": "うんちのおむつを記録",
+      "request": {"eventType": "diaper", "details": {"diaperKind": "dirty"}}
+    },
+    {
+      "id": "V-03",
+      "platform": "both",
+      "phrase": "寝たよ",
+      "request": {"eventType": "sleep_start", "details": {}}
+    },
+    {
+      "id": "V-04",
+      "platform": "both",
+      "phrase": "起きたよ",
+      "request": {"eventType": "sleep_end", "details": {}}
+    },
+    {
+      "id": "V-05",
+      "platform": "both",
+      "phrase": "最後のミルクはいつ？",
+      "request": {"method": "GET", "path": "/v1/voice/last?type=feeding"}
+    },
+    {
+      "id": "V-06",
+      "platform": "both",
+      "phrase": "最後のおむつはいつ？",
+      "request": {"method": "GET", "path": "/v1/voice/last?type=diaper"}
+    }
+  ],
+  "notes": [
+    "呼び出し名はAlexa Developer Consoleで検証し、必要なら変更すること",
+    "実際のID・トークン・秘密情報はこの例に含めないこと",
+    "bodyのhouseholdId等をクライアントが指定しても認可に使わないこと"
+  ]
+}

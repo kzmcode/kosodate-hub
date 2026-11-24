@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kosodate-voice-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  // 無料の workers.dev URL のみ。独自ドメイン・KV・D1 は使わない
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  // 秘密でない設定値のみ。秘密は `wrangler secret put` で入れる（README.md の「初回の設定」）
+  "vars": {
+    "FIREBASE_PROJECT_ID": "kosodate-hub-kzm"
+  }
+}

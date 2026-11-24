@@ -1,0 +1,369 @@
+openapi: 3.0.3
+info:
+  title: Kosodate Hub Voice API
+  version: 1.0.0
+  description: |
+    Siri ショートカット / Alexa-hosted スキル共通の音声記録 API（実装: workers/src）。
+    保存先は既存 PWA と同じ `families/{familyId}/children/{childId}/events/{eventId}`（DailyEvent 形式）。
+    家庭・子ども・入力者・実施者は Bearer トークンに紐づく Worker 側設定から決まり、本文では指定できない
+    （householdId 等を含めると 400 UNKNOWN_FIELD）。`message` は音声でそのまま読み上げる短い日本語。
+servers:
+  - url: https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev
+    description: Cloudflare Workers Free（デプロイ後に置き換える）
+tags:
+  - name: Health
+  - name: Voice
+  - name: OAuth
+paths:
+  /healthz:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      summary: 稼働確認（個人情報なし・認証不要）
+      responses:
+        '200':
+          description: Alive
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, status]
+                properties:
+                  ok: {type: boolean, enum: [true]}
+                  status: {type: string, enum: [up]}
+  /v1/voice/events:
+    post:
+      tags: [Voice]
+      operationId: createVoiceEvent
+      summary: 音声入力による育児記録の追加
+      description: |
+        `occurredAt` は Worker の受信時刻。保存 ID は `voice_` + SHA-256(認証主体ID, idempotencyKey) の先頭32桁で、
+        Firestore の「存在しない場合のみ作成」で書く。同じ認証主体・キー・内容の再送は 200、内容違いは 409。
+        sleep_start は睡眠中なら 409 ALREADY_SLEEPING、sleep_end は睡眠中でなければ 409 NOT_SLEEPING
+        （判定は PWA と同じ時刻順の対応付け、直近48時間）。
+      security:
+        - voiceBearer: []
+      parameters:
+        - name: X-Idempotency-Key
+          in: header
+          required: false
+          description: 本文 idempotencyKey と同じ値を任意で指定可。両方あれば一致が必須。
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVoiceEventRequest'
+            examples:
+              formula:
+                summary: 120mLのミルク
+                value:
+                  eventType: feeding
+                  details: {feedingMode: formula, amountMl: 120}
+                  idempotencyKey: 00000000-0000-4000-8000-000000000001
+              diaper:
+                summary: うんちのおむつ
+                value:
+                  eventType: diaper
+                  details: {diaperKind: dirty}
+                  idempotencyKey: 00000000-0000-4000-8000-000000000002
+              sleep:
+                summary: 睡眠開始
+                value:
+                  eventType: sleep_start
+                  details: {}
+                  idempotencyKey: 00000000-0000-4000-8000-000000000003
+      responses:
+        '201':
+          description: 新規作成
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CreateEventResponse'}
+        '200':
+          description: 同一リクエストの冪等再送（新規書込なし）
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CreateEventResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '405': {$ref: '#/components/responses/MethodNotAllowed'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '413': {$ref: '#/components/responses/PayloadTooLarge'}
+        '415': {$ref: '#/components/responses/UnsupportedMediaType'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /v1/voice/last:
+    get:
+      tags: [Voice]
+      operationId: getLastVoiceEvent
+      summary: 直近の育児記録を確認
+      description: |
+        feeding / diaper は PWA の「最終授乳」「最終おむつ」と同じクエリ（type + status=active + occurredAt 降順 1件）。
+        feeding は母乳・ミルク・搾母乳を含む（搾乳 pumping は含まない）。PWA での訂正・無効化は即時に反映される。
+        sleep は睡眠中ならその開始、そうでなければ最後の起床。
+      security:
+        - voiceBearer: []
+      parameters:
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [feeding, pumping, diaper, bath, vomit, sleep]
+      responses:
+        '200':
+          description: 取得成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GetLastResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /oauth/authorize:
+    get:
+      tags: [OAuth]
+      operationId: oauthAuthorizePage
+      summary: Alexa アカウントリンクの連携画面（HTML、JavaScript なし）
+      description: |
+        RFC 6749 Authorization Code Grant。redirect_uri は設定済みの完全一致のみ。PKCE（S256/plain）対応。
+      parameters:
+        - {name: response_type, in: query, required: true, schema: {type: string, enum: [code]}}
+        - {name: client_id, in: query, required: true, schema: {type: string}}
+        - {name: redirect_uri, in: query, required: true, schema: {type: string}}
+        - {name: state, in: query, required: true, schema: {type: string}}
+        - {name: scope, in: query, required: false, schema: {type: string}}
+        - {name: code_challenge, in: query, required: false, schema: {type: string}}
+        - {name: code_challenge_method, in: query, required: false, schema: {type: string, enum: [S256, plain]}}
+      responses:
+        '200': {description: 連携コード入力フォーム, content: {text/html: {}}}
+        '400': {description: パラメータ不正（リダイレクトしない）, content: {text/html: {}}}
+    post:
+      tags: [OAuth]
+      operationId: oauthAuthorizeSubmit
+      summary: 連携コードを確認し、redirect_uri へ code と state を付けて 302
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [response_type, client_id, redirect_uri, state, link_code]
+              properties:
+                link_code: {type: string, description: 家庭ごとに発行した連携コード（ハッシュのみサーバーに保存）}
+      responses:
+        '302': {description: 成功（認可コードの有効期限は120秒）}
+        '400': {description: 連携コード不一致・試行回数超過など, content: {text/html: {}}}
+  /oauth/token:
+    post:
+      tags: [OAuth]
+      operationId: oauthToken
+      summary: 認可コード / リフレッシュトークンをアクセストークンに交換
+      description: |
+        クライアント認証は HTTP Basic または本文の client_id / client_secret。
+        access_token の有効期限は 3600 秒、refresh_token は無期限（Worker 設定の generation を上げると失効）。
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [grant_type]
+              properties:
+                grant_type: {type: string, enum: [authorization_code, refresh_token]}
+                code: {type: string}
+                redirect_uri: {type: string}
+                code_verifier: {type: string}
+                refresh_token: {type: string}
+                client_id: {type: string}
+                client_secret: {type: string}
+      responses:
+        '200':
+          description: トークン発行
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [access_token, token_type, expires_in, refresh_token]
+                properties:
+                  access_token: {type: string}
+                  token_type: {type: string, enum: [Bearer]}
+                  expires_in: {type: integer, enum: [3600]}
+                  refresh_token: {type: string}
+        '400': {description: 'invalid_request / invalid_grant / unsupported_grant_type'}
+        '401': {description: invalid_client}
+        '429': {description: slow_down}
+components:
+  securitySchemes:
+    voiceBearer:
+      type: http
+      scheme: bearer
+      description: Siri は端末ごとの `kvs_` トークン、Alexa はアカウントリンクで発行した `kva.` アクセストークン
+  schemas:
+    FeedingDetails:
+      oneOf:
+        - $ref: '#/components/schemas/BottleFeedingDetails'
+        - $ref: '#/components/schemas/BreastFeedingDetails'
+    BottleFeedingDetails:
+      type: object
+      required: [feedingMode, amountMl]
+      additionalProperties: false
+      properties:
+        feedingMode:
+          type: string
+          enum: [formula, expressed_milk]
+          description: formula → payload.method=formula, expressed_milk → expressed_breast_milk
+        amountMl: {$ref: '#/components/schemas/AmountMl'}
+    BreastFeedingDetails:
+      type: object
+      required: [feedingMode]
+      additionalProperties: false
+      description: payload.method=breast。PWA と同じく分→秒で leftSeconds / rightSeconds に保存し、0 分の側は保存しない。合計 0 分は 400（BREAST_TIME_REQUIRED）
+      properties:
+        feedingMode: {type: string, enum: [breast]}
+        leftMin: {$ref: '#/components/schemas/BreastMinutes'}
+        rightMin: {$ref: '#/components/schemas/BreastMinutes'}
+    AmountMl:
+      description: 1〜500 の整数（既存 PWA / Security Rules の上限）。音声入力向けに「120ミリ」「１２０ミリリットル」「120ml」「百二十ミリ」のような文字列も受け付ける
+      oneOf:
+        - {type: integer, minimum: 1, maximum: 500}
+        - {type: string, example: 120ミリ}
+    BreastMinutes:
+      description: 0〜120 の整数。ショートカットの音声入力向けに「10分」「１０ふん」「十五分」のような文字列も受け付ける（空文字・未指定は 0）
+      oneOf:
+        - {type: integer, minimum: 0, maximum: 120, default: 0}
+        - {type: string, example: 10分}
+    PumpingDetails:
+      type: object
+      required: [amountMl]
+      additionalProperties: false
+      description: 搾乳（type=pumping、payload.expressedMl）。哺乳量には加算されない（PWA と同じ）
+      properties:
+        amountMl: {$ref: '#/components/schemas/AmountMl'}
+    BathDetails:
+      type: object
+      additionalProperties: false
+      description: 沐浴（type=bath）。bathingMode は任意。日本語（スポンジ／浴槽／お風呂 など）も可
+      properties:
+        bathingMode: {type: string, example: tub, description: 'sponge | tub、または スポンジ | 浴槽 | ベビーバス | お風呂'}
+    VomitDetails:
+      type: object
+      additionalProperties: false
+      description: 吐いた（type=vomit、payload.amountCategory）。amount は任意。日本語（少量／中くらい／多め など）も可。見た目の文章は音声では扱わない
+      properties:
+        amount: {type: string, example: small, description: 'small | medium | large、または 少量 | 少し | 中くらい | 普通 | 多め | たくさん'}
+    DiaperDetails:
+      type: object
+      required: [diaperKind]
+      additionalProperties: false
+      properties:
+        diaperKind:
+          type: string
+          example: wet
+          description: 'wet | dirty | both、または おしっこ | うんち | 両方。wet→尿yes/便no、dirty→尿no/便yes、both→yes/yes（changed=true）。文字列の値は文末の句読点（Siri の書き起こしの「。」など）を無視する'
+    EmptyDetails:
+      type: object
+      additionalProperties: false
+    CreateVoiceEventRequest:
+      type: object
+      required: [eventType, details, idempotencyKey]
+      additionalProperties: false
+      properties:
+        eventType: {type: string, enum: [feeding, pumping, diaper, bath, vomit, sleep_start, sleep_end]}
+        details:
+          description: eventType に応じて FeedingDetails / PumpingDetails / DiaperDetails / BathDetails / VomitDetails / EmptyDetails を検証する
+          oneOf:
+            - $ref: '#/components/schemas/FeedingDetails'
+            - $ref: '#/components/schemas/PumpingDetails'
+            - $ref: '#/components/schemas/BathDetails'
+            - $ref: '#/components/schemas/VomitDetails'
+            - $ref: '#/components/schemas/DiaperDetails'
+            - $ref: '#/components/schemas/EmptyDetails'
+        idempotencyKey:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: 新しい指示ごとに発行し、同じ通信の再試行では再利用する。UUID 推奨だが形式は問わない（制御文字は不可）。大文字小文字は区別しない
+    CreateEventData:
+      type: object
+      required: [recordId, eventType, occurredAt]
+      properties:
+        recordId: {type: string, pattern: '^voice_[0-9a-f]{32}$'}
+        eventType: {type: string, enum: [feeding, pumping, diaper, bath, vomit, sleep_start, sleep_end]}
+        occurredAt: {type: string, format: date-time}
+    CreateEventResponse:
+      type: object
+      required: [ok, message, data]
+      properties:
+        ok: {type: boolean, enum: [true]}
+        message: {type: string, example: ミルク120ミリを記録しました}
+        data: {$ref: '#/components/schemas/CreateEventData'}
+    GetLastData:
+      type: object
+      required: [eventType, occurredAt, elapsedMinutes, summary]
+      properties:
+        eventType: {type: string, enum: [feeding, pumping, diaper, bath, vomit, sleep]}
+        occurredAt: {type: string, format: date-time}
+        elapsedMinutes: {type: integer, minimum: 0}
+        summary: {type: string, example: ミルク120ミリ}
+        sleeping: {type: boolean, description: type=sleep のときのみ}
+    GetLastResponse:
+      type: object
+      required: [ok, message, data]
+      properties:
+        ok: {type: boolean, enum: [true]}
+        message: {type: string, example: 最後の授乳は、今日の14時5分、ミルク120ミリです。2時間10分たっています}
+        data: {$ref: '#/components/schemas/GetLastData'}
+    ErrorBody:
+      type: object
+      required: [ok, message, error]
+      properties:
+        ok: {type: boolean, enum: [false]}
+        message: {type: string, description: error.message と同じ。成功時と同じキーで読み上げられるようにするため}
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code: {type: string, example: INVALID_AMOUNT}
+            message: {type: string, description: 読み上げ用の短い日本語}
+            requestId: {type: string}
+  responses:
+    BadRequest:
+      description: 入力が不正（INVALID_JSON, UNKNOWN_FIELD, AMOUNT_REQUIRED, INVALID_AMOUNT, BREAST_TIME_REQUIRED, INVALID_BREAST_TIME, INVALID_DIAPER_KIND, INVALID_BATHING_MODE, INVALID_VOMIT_AMOUNT, INVALID_IDEMPOTENCY_KEY 等）
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorBody'}}}
+    Unauthorized:
+      description: トークンなし・不正・失効（UNAUTHORIZED）。Firestore には到達しない
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorBody'}}}
+    Forbidden:
+      description: SCOPE_DENIED / FAMILY_INACTIVE / RECORDER_INACTIVE / CHILD_NOT_FOUND / RECORDER_DELETING
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorBody'}}}
+    NotFound:
+      description: 記録なし（NO_RECORD）または未知のパス
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorBody'}}}
+    MethodNotAllowed:
+      description: 未対応メソッド
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorBody'}}}
+    Conflict:
+      description: IDEMPOTENCY_CONFLICT / ALREADY_SLEEPING / NOT_SLEEPING
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorBody'}}}
+    PayloadTooLarge:
+      description: 本文が 4KB 超
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorBody'}}}
+    UnsupportedMediaType:
+      description: Content-Type が application/json でない
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorBody'}}}
+    TooManyRequests:
+      description: 認証主体ごと 30回/分 超（isolate 内のベストエフォート）
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorBody'}}}
+    InternalError:
+      description: 想定外のエラー（保存されたと見なさない）
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorBody'}}}
+    Unavailable:
+      description: 未設定（NOT_CONFIGURED）または保存先の障害（BACKEND_*）
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorBody'}}}

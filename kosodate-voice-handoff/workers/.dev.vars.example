@@ -1,0 +1,8 @@
+# EXAMPLE only. Never commit an actual .dev.vars file.
+# ローカルでエミュレータに接続する場合のみ使う（本番は wrangler secret put）
+FIREBASE_PROJECT_ID="demo-kosodate-hub"
+FIRESTORE_EMULATOR_HOST="127.0.0.1:8080"
+GOOGLE_CLIENT_EMAIL="EXAMPLE_ONLY@example.iam.gserviceaccount.com"
+GOOGLE_PRIVATE_KEY="EXAMPLE_ONLY_NOT_A_REAL_PRIVATE_KEY"
+TOKEN_SIGNING_KEY="EXAMPLE_ONLY_generate_with_scripts_issue-credential"
+VOICE_CLIENTS_JSON="{\"clients\":[]}"

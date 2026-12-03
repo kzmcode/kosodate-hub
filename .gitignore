@@ -33,3 +33,8 @@ portfolio/
 # Claude Code の個人設定
 CLAUDE.local.md
 .claude/settings.local.json
+
+# 音声連携: ローカルキャッシュ・設計段階の資料・AI 向け指示書（手元にだけ残す）
+.wrangler/
+kosodate-voice-handoff/CLAUDE.md
+kosodate-voice-handoff/docs/

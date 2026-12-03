@@ -1,0 +1,15 @@
+{
+  "name": "kosodate-voice-alexa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kosodate Hub Alexa-hosted skill (ja-JP). Uses account linking; no secrets in source.",
+  "main": "index.js",
+  "scripts": {
+    "check": "node --check index.js && node --check api.js && node --check config.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "ask-sdk-core": "^2.14.0",
+    "ask-sdk-model": "^1.86.0"
+  }
+}

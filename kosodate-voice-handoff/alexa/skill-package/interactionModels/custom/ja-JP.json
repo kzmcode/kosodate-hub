@@ -1,0 +1,2712 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "育児記録",
+      "intents": [
+        {
+          "name": "RecordFeedingIntent",
+          "slots": [
+            {
+              "name": "amountMl",
+              "type": "AMOUNT_TEXT",
+              "samples": [
+                "{amountMl}"
+              ]
+            }
+          ],
+          "samples": [
+            "ミルクを {amountMl} 記録して",
+            "ミルク {amountMl}",
+            "ミルクを {amountMl} 飲んだ",
+            "ミルクを {amountMl} 飲んだので記録して",
+            "{amountMl} のミルクを記録",
+            "{amountMl} 飲んだ",
+            "ミルクを記録",
+            "ミルクの記録",
+            "ミルク飲んだ"
+          ]
+        },
+        {
+          "name": "RecordExpressedMilkIntent",
+          "slots": [
+            {
+              "name": "amountMl",
+              "type": "AMOUNT_TEXT",
+              "samples": [
+                "{amountMl}"
+              ]
+            }
+          ],
+          "samples": [
+            "搾母乳を {amountMl} 記録して",
+            "搾母乳 {amountMl}",
+            "搾母乳を {amountMl} 飲んだ",
+            "搾母乳を記録",
+            "搾母乳の記録",
+            "搾母乳飲んだ"
+          ]
+        },
+        {
+          "name": "RecordPumpingIntent",
+          "slots": [
+            {
+              "name": "amountMl",
+              "type": "AMOUNT_TEXT",
+              "samples": [
+                "{amountMl}"
+              ]
+            }
+          ],
+          "samples": [
+            "搾乳 {amountMl}",
+            "搾乳を {amountMl} 記録して",
+            "{amountMl} 搾乳した",
+            "{amountMl} 搾った",
+            "搾乳を記録",
+            "搾乳の記録",
+            "搾乳した"
+          ]
+        },
+        {
+          "name": "RecordBreastIntent",
+          "slots": [
+            {
+              "name": "leftMin",
+              "type": "MINUTES_TEXT",
+              "samples": [
+                "{leftMin}",
+                "左 {leftMin}"
+              ]
+            },
+            {
+              "name": "rightMin",
+              "type": "MINUTES_TEXT",
+              "samples": [
+                "{rightMin}",
+                "右 {rightMin}"
+              ]
+            }
+          ],
+          "samples": [
+            "母乳 左 {leftMin} 右 {rightMin}",
+            "母乳を左 {leftMin} 右 {rightMin}",
+            "左 {leftMin} 右 {rightMin}",
+            "母乳 右 {rightMin} 左 {leftMin}",
+            "母乳 左 {leftMin}",
+            "母乳 右 {rightMin}",
+            "母乳を記録",
+            "母乳の記録",
+            "母乳あげた",
+            "授乳した",
+            "おっぱいあげた"
+          ]
+        },
+        {
+          "name": "RecordDiaperIntent",
+          "slots": [
+            {
+              "name": "diaperKind",
+              "type": "DIAPER_KIND",
+              "samples": [
+                "{diaperKind}",
+                "{diaperKind} です",
+                "{diaperKind} だった"
+              ]
+            }
+          ],
+          "samples": [
+            "{diaperKind} のおむつを記録",
+            "おむつ {diaperKind}",
+            "おむつは {diaperKind}",
+            "おむつ交換 {diaperKind}",
+            "{diaperKind} が出た",
+            "{diaperKind} した",
+            "おむつを記録",
+            "おむつ交換した",
+            "おむつ替えた"
+          ]
+        },
+        {
+          "name": "RecordBathIntent",
+          "slots": [
+            {
+              "name": "bathingMode",
+              "type": "BATH_MODE"
+            }
+          ],
+          "samples": [
+            "沐浴した",
+            "沐浴を記録",
+            "沐浴の記録",
+            "お風呂に入れた",
+            "お風呂入った",
+            "{bathingMode} で沐浴した",
+            "沐浴 {bathingMode}",
+            "{bathingMode} で沐浴",
+            "{bathingMode} でお風呂に入れた"
+          ]
+        },
+        {
+          "name": "RecordVomitIntent",
+          "slots": [
+            {
+              "name": "vomitAmount",
+              "type": "VOMIT_AMOUNT"
+            }
+          ],
+          "samples": [
+            "吐いた",
+            "吐いちゃった",
+            "吐き戻した",
+            "吐き戻し",
+            "吐いたのを記録",
+            "{vomitAmount} 吐いた",
+            "{vomitAmount} 吐き戻した",
+            "吐いた {vomitAmount}",
+            "吐き戻し {vomitAmount}"
+          ]
+        },
+        {
+          "name": "StartSleepIntent",
+          "slots": [],
+          "samples": [
+            "寝たよ",
+            "寝た",
+            "寝ました",
+            "寝たのを記録して",
+            "寝かせた",
+            "ねんねした",
+            "眠った"
+          ]
+        },
+        {
+          "name": "EndSleepIntent",
+          "slots": [],
+          "samples": [
+            "起きたよ",
+            "起きた",
+            "起きました",
+            "起きたのを記録して",
+            "目が覚めた",
+            "目を覚ました"
+          ]
+        },
+        {
+          "name": "GetLastFeedingIntent",
+          "slots": [],
+          "samples": [
+            "最後のミルクはいつ",
+            "最後にミルクを飲んだのはいつ",
+            "ミルクの最終記録",
+            "最後の授乳はいつ",
+            "前のミルクはいつ",
+            "前回のミルク"
+          ]
+        },
+        {
+          "name": "GetLastPumpingIntent",
+          "slots": [],
+          "samples": [
+            "最後の搾乳はいつ",
+            "最後に搾乳したのはいつ",
+            "前回の搾乳",
+            "搾乳の最終記録"
+          ]
+        },
+        {
+          "name": "GetLastDiaperIntent",
+          "slots": [],
+          "samples": [
+            "最後のおむつはいつ",
+            "最後におむつを交換したのはいつ",
+            "おむつの最終記録",
+            "前のおむつはいつ",
+            "前回のおむつ"
+          ]
+        },
+        {
+          "name": "GetLastBathIntent",
+          "slots": [],
+          "samples": [
+            "最後の沐浴はいつ",
+            "最後にお風呂に入れたのはいつ",
+            "前回の沐浴",
+            "沐浴の最終記録"
+          ]
+        },
+        {
+          "name": "GetLastVomitIntent",
+          "slots": [],
+          "samples": [
+            "最後に吐いたのはいつ",
+            "前回吐いたのはいつ",
+            "吐いた最終記録",
+            "最後の吐き戻しはいつ"
+          ]
+        },
+        {
+          "name": "GetSleepStatusIntent",
+          "slots": [],
+          "samples": [
+            "今寝てる",
+            "どのくらい寝てる",
+            "ねんねの状況",
+            "睡眠の状況",
+            "いつから寝てる",
+            "最後に起きたのはいつ"
+          ]
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        }
+      ],
+      "types": [
+        {
+          "name": "DIAPER_KIND",
+          "values": [
+            {
+              "id": "wet",
+              "name": {
+                "value": "おしっこ",
+                "synonyms": [
+                  "小",
+                  "おしっこだけ",
+                  "しっこ",
+                  "尿"
+                ]
+              }
+            },
+            {
+              "id": "dirty",
+              "name": {
+                "value": "うんち",
+                "synonyms": [
+                  "大",
+                  "うんちだけ",
+                  "うんこ",
+                  "便"
+                ]
+              }
+            },
+            {
+              "id": "both",
+              "name": {
+                "value": "両方",
+                "synonyms": [
+                  "両方した",
+                  "おしっことうんち",
+                  "うんちとおしっこ",
+                  "どっちも",
+                  "両方とも"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BATH_MODE",
+          "values": [
+            {
+              "id": "sponge",
+              "name": {
+                "value": "スポンジ",
+                "synonyms": [
+                  "沐浴布",
+                  "清拭",
+                  "体を拭く"
+                ]
+              }
+            },
+            {
+              "id": "tub",
+              "name": {
+                "value": "浴槽",
+                "synonyms": [
+                  "ベビーバス",
+                  "お風呂",
+                  "湯船"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "VOMIT_AMOUNT",
+          "values": [
+            {
+              "id": "small",
+              "name": {
+                "value": "少し",
+                "synonyms": [
+                  "少量",
+                  "ちょっと",
+                  "少なめ",
+                  "ちょっとだけ"
+                ]
+              }
+            },
+            {
+              "id": "medium",
+              "name": {
+                "value": "中くらい",
+                "synonyms": [
+                  "普通",
+                  "ふつう",
+                  "そこそこ"
+                ]
+              }
+            },
+            {
+              "id": "large",
+              "name": {
+                "value": "たくさん",
+                "synonyms": [
+                  "多め",
+                  "いっぱい",
+                  "大量"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AMOUNT_TEXT",
+          "values": [
+            {
+              "name": {
+                "value": "10"
+              }
+            },
+            {
+              "name": {
+                "value": "10ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "10ml"
+              }
+            },
+            {
+              "name": {
+                "value": "10ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "十"
+              }
+            },
+            {
+              "name": {
+                "value": "十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "20"
+              }
+            },
+            {
+              "name": {
+                "value": "20ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "20ml"
+              }
+            },
+            {
+              "name": {
+                "value": "20ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "二十"
+              }
+            },
+            {
+              "name": {
+                "value": "二十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "30"
+              }
+            },
+            {
+              "name": {
+                "value": "30ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "30ml"
+              }
+            },
+            {
+              "name": {
+                "value": "30ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "三十"
+              }
+            },
+            {
+              "name": {
+                "value": "三十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "40"
+              }
+            },
+            {
+              "name": {
+                "value": "40ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "40ml"
+              }
+            },
+            {
+              "name": {
+                "value": "40ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "四十"
+              }
+            },
+            {
+              "name": {
+                "value": "四十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "50"
+              }
+            },
+            {
+              "name": {
+                "value": "50ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "50ml"
+              }
+            },
+            {
+              "name": {
+                "value": "50ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "五十"
+              }
+            },
+            {
+              "name": {
+                "value": "五十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "60"
+              }
+            },
+            {
+              "name": {
+                "value": "60ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "60ml"
+              }
+            },
+            {
+              "name": {
+                "value": "60ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "六十"
+              }
+            },
+            {
+              "name": {
+                "value": "六十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "70"
+              }
+            },
+            {
+              "name": {
+                "value": "70ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "70ml"
+              }
+            },
+            {
+              "name": {
+                "value": "70ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "七十"
+              }
+            },
+            {
+              "name": {
+                "value": "七十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "80"
+              }
+            },
+            {
+              "name": {
+                "value": "80ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "80ml"
+              }
+            },
+            {
+              "name": {
+                "value": "80ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "八十"
+              }
+            },
+            {
+              "name": {
+                "value": "八十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "90"
+              }
+            },
+            {
+              "name": {
+                "value": "90ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "90ml"
+              }
+            },
+            {
+              "name": {
+                "value": "90ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "九十"
+              }
+            },
+            {
+              "name": {
+                "value": "九十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "100"
+              }
+            },
+            {
+              "name": {
+                "value": "100ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "100ml"
+              }
+            },
+            {
+              "name": {
+                "value": "100ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "百"
+              }
+            },
+            {
+              "name": {
+                "value": "百ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "110"
+              }
+            },
+            {
+              "name": {
+                "value": "110ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "110ml"
+              }
+            },
+            {
+              "name": {
+                "value": "110ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "百十"
+              }
+            },
+            {
+              "name": {
+                "value": "百十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "120"
+              }
+            },
+            {
+              "name": {
+                "value": "120ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "120ml"
+              }
+            },
+            {
+              "name": {
+                "value": "120ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "百二十"
+              }
+            },
+            {
+              "name": {
+                "value": "百二十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "130"
+              }
+            },
+            {
+              "name": {
+                "value": "130ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "130ml"
+              }
+            },
+            {
+              "name": {
+                "value": "130ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "百三十"
+              }
+            },
+            {
+              "name": {
+                "value": "百三十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "140"
+              }
+            },
+            {
+              "name": {
+                "value": "140ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "140ml"
+              }
+            },
+            {
+              "name": {
+                "value": "140ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "百四十"
+              }
+            },
+            {
+              "name": {
+                "value": "百四十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "150"
+              }
+            },
+            {
+              "name": {
+                "value": "150ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "150ml"
+              }
+            },
+            {
+              "name": {
+                "value": "150ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "百五十"
+              }
+            },
+            {
+              "name": {
+                "value": "百五十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "160"
+              }
+            },
+            {
+              "name": {
+                "value": "160ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "160ml"
+              }
+            },
+            {
+              "name": {
+                "value": "160ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "百六十"
+              }
+            },
+            {
+              "name": {
+                "value": "百六十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "170"
+              }
+            },
+            {
+              "name": {
+                "value": "170ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "170ml"
+              }
+            },
+            {
+              "name": {
+                "value": "170ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "百七十"
+              }
+            },
+            {
+              "name": {
+                "value": "百七十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "180"
+              }
+            },
+            {
+              "name": {
+                "value": "180ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "180ml"
+              }
+            },
+            {
+              "name": {
+                "value": "180ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "百八十"
+              }
+            },
+            {
+              "name": {
+                "value": "百八十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "190"
+              }
+            },
+            {
+              "name": {
+                "value": "190ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "190ml"
+              }
+            },
+            {
+              "name": {
+                "value": "190ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "百九十"
+              }
+            },
+            {
+              "name": {
+                "value": "百九十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "200"
+              }
+            },
+            {
+              "name": {
+                "value": "200ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "200ml"
+              }
+            },
+            {
+              "name": {
+                "value": "200ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "二百"
+              }
+            },
+            {
+              "name": {
+                "value": "二百ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "210"
+              }
+            },
+            {
+              "name": {
+                "value": "210ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "210ml"
+              }
+            },
+            {
+              "name": {
+                "value": "210ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "二百十"
+              }
+            },
+            {
+              "name": {
+                "value": "二百十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "220"
+              }
+            },
+            {
+              "name": {
+                "value": "220ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "220ml"
+              }
+            },
+            {
+              "name": {
+                "value": "220ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "二百二十"
+              }
+            },
+            {
+              "name": {
+                "value": "二百二十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "230"
+              }
+            },
+            {
+              "name": {
+                "value": "230ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "230ml"
+              }
+            },
+            {
+              "name": {
+                "value": "230ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "二百三十"
+              }
+            },
+            {
+              "name": {
+                "value": "二百三十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "240"
+              }
+            },
+            {
+              "name": {
+                "value": "240ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "240ml"
+              }
+            },
+            {
+              "name": {
+                "value": "240ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "二百四十"
+              }
+            },
+            {
+              "name": {
+                "value": "二百四十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "250"
+              }
+            },
+            {
+              "name": {
+                "value": "250ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "250ml"
+              }
+            },
+            {
+              "name": {
+                "value": "250ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "二百五十"
+              }
+            },
+            {
+              "name": {
+                "value": "二百五十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "260"
+              }
+            },
+            {
+              "name": {
+                "value": "260ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "260ml"
+              }
+            },
+            {
+              "name": {
+                "value": "260ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "二百六十"
+              }
+            },
+            {
+              "name": {
+                "value": "二百六十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "270"
+              }
+            },
+            {
+              "name": {
+                "value": "270ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "270ml"
+              }
+            },
+            {
+              "name": {
+                "value": "270ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "二百七十"
+              }
+            },
+            {
+              "name": {
+                "value": "二百七十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "280"
+              }
+            },
+            {
+              "name": {
+                "value": "280ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "280ml"
+              }
+            },
+            {
+              "name": {
+                "value": "280ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "二百八十"
+              }
+            },
+            {
+              "name": {
+                "value": "二百八十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "290"
+              }
+            },
+            {
+              "name": {
+                "value": "290ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "290ml"
+              }
+            },
+            {
+              "name": {
+                "value": "290ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "二百九十"
+              }
+            },
+            {
+              "name": {
+                "value": "二百九十ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "300"
+              }
+            },
+            {
+              "name": {
+                "value": "300ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "300ml"
+              }
+            },
+            {
+              "name": {
+                "value": "300ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "三百"
+              }
+            },
+            {
+              "name": {
+                "value": "三百ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "5"
+              }
+            },
+            {
+              "name": {
+                "value": "5ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "5ml"
+              }
+            },
+            {
+              "name": {
+                "value": "5ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "五"
+              }
+            },
+            {
+              "name": {
+                "value": "五ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "15"
+              }
+            },
+            {
+              "name": {
+                "value": "15ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "15ml"
+              }
+            },
+            {
+              "name": {
+                "value": "15ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "十五"
+              }
+            },
+            {
+              "name": {
+                "value": "十五ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "25"
+              }
+            },
+            {
+              "name": {
+                "value": "25ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "25ml"
+              }
+            },
+            {
+              "name": {
+                "value": "25ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "二十五"
+              }
+            },
+            {
+              "name": {
+                "value": "二十五ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "35"
+              }
+            },
+            {
+              "name": {
+                "value": "35ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "35ml"
+              }
+            },
+            {
+              "name": {
+                "value": "35ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "三十五"
+              }
+            },
+            {
+              "name": {
+                "value": "三十五ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "45"
+              }
+            },
+            {
+              "name": {
+                "value": "45ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "45ml"
+              }
+            },
+            {
+              "name": {
+                "value": "45ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "四十五"
+              }
+            },
+            {
+              "name": {
+                "value": "四十五ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "55"
+              }
+            },
+            {
+              "name": {
+                "value": "55ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "55ml"
+              }
+            },
+            {
+              "name": {
+                "value": "55ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "五十五"
+              }
+            },
+            {
+              "name": {
+                "value": "五十五ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "65"
+              }
+            },
+            {
+              "name": {
+                "value": "65ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "65ml"
+              }
+            },
+            {
+              "name": {
+                "value": "65ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "六十五"
+              }
+            },
+            {
+              "name": {
+                "value": "六十五ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "75"
+              }
+            },
+            {
+              "name": {
+                "value": "75ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "75ml"
+              }
+            },
+            {
+              "name": {
+                "value": "75ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "七十五"
+              }
+            },
+            {
+              "name": {
+                "value": "七十五ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "85"
+              }
+            },
+            {
+              "name": {
+                "value": "85ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "85ml"
+              }
+            },
+            {
+              "name": {
+                "value": "85ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "八十五"
+              }
+            },
+            {
+              "name": {
+                "value": "八十五ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "95"
+              }
+            },
+            {
+              "name": {
+                "value": "95ミリ"
+              }
+            },
+            {
+              "name": {
+                "value": "95ml"
+              }
+            },
+            {
+              "name": {
+                "value": "95ミリリットル"
+              }
+            },
+            {
+              "name": {
+                "value": "九十五"
+              }
+            },
+            {
+              "name": {
+                "value": "九十五ミリ"
+              }
+            }
+          ]
+        },
+        {
+          "name": "MINUTES_TEXT",
+          "values": [
+            {
+              "name": {
+                "value": "0"
+              }
+            },
+            {
+              "name": {
+                "value": "0分"
+              }
+            },
+            {
+              "name": {
+                "value": "〇分"
+              }
+            },
+            {
+              "name": {
+                "value": "1"
+              }
+            },
+            {
+              "name": {
+                "value": "1分"
+              }
+            },
+            {
+              "name": {
+                "value": "一分"
+              }
+            },
+            {
+              "name": {
+                "value": "2"
+              }
+            },
+            {
+              "name": {
+                "value": "2分"
+              }
+            },
+            {
+              "name": {
+                "value": "二分"
+              }
+            },
+            {
+              "name": {
+                "value": "3"
+              }
+            },
+            {
+              "name": {
+                "value": "3分"
+              }
+            },
+            {
+              "name": {
+                "value": "三分"
+              }
+            },
+            {
+              "name": {
+                "value": "4"
+              }
+            },
+            {
+              "name": {
+                "value": "4分"
+              }
+            },
+            {
+              "name": {
+                "value": "四分"
+              }
+            },
+            {
+              "name": {
+                "value": "5"
+              }
+            },
+            {
+              "name": {
+                "value": "5分"
+              }
+            },
+            {
+              "name": {
+                "value": "五分"
+              }
+            },
+            {
+              "name": {
+                "value": "6"
+              }
+            },
+            {
+              "name": {
+                "value": "6分"
+              }
+            },
+            {
+              "name": {
+                "value": "六分"
+              }
+            },
+            {
+              "name": {
+                "value": "7"
+              }
+            },
+            {
+              "name": {
+                "value": "7分"
+              }
+            },
+            {
+              "name": {
+                "value": "七分"
+              }
+            },
+            {
+              "name": {
+                "value": "8"
+              }
+            },
+            {
+              "name": {
+                "value": "8分"
+              }
+            },
+            {
+              "name": {
+                "value": "八分"
+              }
+            },
+            {
+              "name": {
+                "value": "9"
+              }
+            },
+            {
+              "name": {
+                "value": "9分"
+              }
+            },
+            {
+              "name": {
+                "value": "九分"
+              }
+            },
+            {
+              "name": {
+                "value": "10"
+              }
+            },
+            {
+              "name": {
+                "value": "10分"
+              }
+            },
+            {
+              "name": {
+                "value": "十分"
+              }
+            },
+            {
+              "name": {
+                "value": "11"
+              }
+            },
+            {
+              "name": {
+                "value": "11分"
+              }
+            },
+            {
+              "name": {
+                "value": "十一分"
+              }
+            },
+            {
+              "name": {
+                "value": "12"
+              }
+            },
+            {
+              "name": {
+                "value": "12分"
+              }
+            },
+            {
+              "name": {
+                "value": "十二分"
+              }
+            },
+            {
+              "name": {
+                "value": "13"
+              }
+            },
+            {
+              "name": {
+                "value": "13分"
+              }
+            },
+            {
+              "name": {
+                "value": "十三分"
+              }
+            },
+            {
+              "name": {
+                "value": "14"
+              }
+            },
+            {
+              "name": {
+                "value": "14分"
+              }
+            },
+            {
+              "name": {
+                "value": "十四分"
+              }
+            },
+            {
+              "name": {
+                "value": "15"
+              }
+            },
+            {
+              "name": {
+                "value": "15分"
+              }
+            },
+            {
+              "name": {
+                "value": "十五分"
+              }
+            },
+            {
+              "name": {
+                "value": "16"
+              }
+            },
+            {
+              "name": {
+                "value": "16分"
+              }
+            },
+            {
+              "name": {
+                "value": "十六分"
+              }
+            },
+            {
+              "name": {
+                "value": "17"
+              }
+            },
+            {
+              "name": {
+                "value": "17分"
+              }
+            },
+            {
+              "name": {
+                "value": "十七分"
+              }
+            },
+            {
+              "name": {
+                "value": "18"
+              }
+            },
+            {
+              "name": {
+                "value": "18分"
+              }
+            },
+            {
+              "name": {
+                "value": "十八分"
+              }
+            },
+            {
+              "name": {
+                "value": "19"
+              }
+            },
+            {
+              "name": {
+                "value": "19分"
+              }
+            },
+            {
+              "name": {
+                "value": "十九分"
+              }
+            },
+            {
+              "name": {
+                "value": "20"
+              }
+            },
+            {
+              "name": {
+                "value": "20分"
+              }
+            },
+            {
+              "name": {
+                "value": "二十分"
+              }
+            },
+            {
+              "name": {
+                "value": "21"
+              }
+            },
+            {
+              "name": {
+                "value": "21分"
+              }
+            },
+            {
+              "name": {
+                "value": "二十一分"
+              }
+            },
+            {
+              "name": {
+                "value": "22"
+              }
+            },
+            {
+              "name": {
+                "value": "22分"
+              }
+            },
+            {
+              "name": {
+                "value": "二十二分"
+              }
+            },
+            {
+              "name": {
+                "value": "23"
+              }
+            },
+            {
+              "name": {
+                "value": "23分"
+              }
+            },
+            {
+              "name": {
+                "value": "二十三分"
+              }
+            },
+            {
+              "name": {
+                "value": "24"
+              }
+            },
+            {
+              "name": {
+                "value": "24分"
+              }
+            },
+            {
+              "name": {
+                "value": "二十四分"
+              }
+            },
+            {
+              "name": {
+                "value": "25"
+              }
+            },
+            {
+              "name": {
+                "value": "25分"
+              }
+            },
+            {
+              "name": {
+                "value": "二十五分"
+              }
+            },
+            {
+              "name": {
+                "value": "26"
+              }
+            },
+            {
+              "name": {
+                "value": "26分"
+              }
+            },
+            {
+              "name": {
+                "value": "二十六分"
+              }
+            },
+            {
+              "name": {
+                "value": "27"
+              }
+            },
+            {
+              "name": {
+                "value": "27分"
+              }
+            },
+            {
+              "name": {
+                "value": "二十七分"
+              }
+            },
+            {
+              "name": {
+                "value": "28"
+              }
+            },
+            {
+              "name": {
+                "value": "28分"
+              }
+            },
+            {
+              "name": {
+                "value": "二十八分"
+              }
+            },
+            {
+              "name": {
+                "value": "29"
+              }
+            },
+            {
+              "name": {
+                "value": "29分"
+              }
+            },
+            {
+              "name": {
+                "value": "二十九分"
+              }
+            },
+            {
+              "name": {
+                "value": "30"
+              }
+            },
+            {
+              "name": {
+                "value": "30分"
+              }
+            },
+            {
+              "name": {
+                "value": "三十分"
+              }
+            },
+            {
+              "name": {
+                "value": "31"
+              }
+            },
+            {
+              "name": {
+                "value": "31分"
+              }
+            },
+            {
+              "name": {
+                "value": "三十一分"
+              }
+            },
+            {
+              "name": {
+                "value": "32"
+              }
+            },
+            {
+              "name": {
+                "value": "32分"
+              }
+            },
+            {
+              "name": {
+                "value": "三十二分"
+              }
+            },
+            {
+              "name": {
+                "value": "33"
+              }
+            },
+            {
+              "name": {
+                "value": "33分"
+              }
+            },
+            {
+              "name": {
+                "value": "三十三分"
+              }
+            },
+            {
+              "name": {
+                "value": "34"
+              }
+            },
+            {
+              "name": {
+                "value": "34分"
+              }
+            },
+            {
+              "name": {
+                "value": "三十四分"
+              }
+            },
+            {
+              "name": {
+                "value": "35"
+              }
+            },
+            {
+              "name": {
+                "value": "35分"
+              }
+            },
+            {
+              "name": {
+                "value": "三十五分"
+              }
+            },
+            {
+              "name": {
+                "value": "36"
+              }
+            },
+            {
+              "name": {
+                "value": "36分"
+              }
+            },
+            {
+              "name": {
+                "value": "三十六分"
+              }
+            },
+            {
+              "name": {
+                "value": "37"
+              }
+            },
+            {
+              "name": {
+                "value": "37分"
+              }
+            },
+            {
+              "name": {
+                "value": "三十七分"
+              }
+            },
+            {
+              "name": {
+                "value": "38"
+              }
+            },
+            {
+              "name": {
+                "value": "38分"
+              }
+            },
+            {
+              "name": {
+                "value": "三十八分"
+              }
+            },
+            {
+              "name": {
+                "value": "39"
+              }
+            },
+            {
+              "name": {
+                "value": "39分"
+              }
+            },
+            {
+              "name": {
+                "value": "三十九分"
+              }
+            },
+            {
+              "name": {
+                "value": "40"
+              }
+            },
+            {
+              "name": {
+                "value": "40分"
+              }
+            },
+            {
+              "name": {
+                "value": "四十分"
+              }
+            },
+            {
+              "name": {
+                "value": "41"
+              }
+            },
+            {
+              "name": {
+                "value": "41分"
+              }
+            },
+            {
+              "name": {
+                "value": "四十一分"
+              }
+            },
+            {
+              "name": {
+                "value": "42"
+              }
+            },
+            {
+              "name": {
+                "value": "42分"
+              }
+            },
+            {
+              "name": {
+                "value": "四十二分"
+              }
+            },
+            {
+              "name": {
+                "value": "43"
+              }
+            },
+            {
+              "name": {
+                "value": "43分"
+              }
+            },
+            {
+              "name": {
+                "value": "四十三分"
+              }
+            },
+            {
+              "name": {
+                "value": "44"
+              }
+            },
+            {
+              "name": {
+                "value": "44分"
+              }
+            },
+            {
+              "name": {
+                "value": "四十四分"
+              }
+            },
+            {
+              "name": {
+                "value": "45"
+              }
+            },
+            {
+              "name": {
+                "value": "45分"
+              }
+            },
+            {
+              "name": {
+                "value": "四十五分"
+              }
+            },
+            {
+              "name": {
+                "value": "46"
+              }
+            },
+            {
+              "name": {
+                "value": "46分"
+              }
+            },
+            {
+              "name": {
+                "value": "四十六分"
+              }
+            },
+            {
+              "name": {
+                "value": "47"
+              }
+            },
+            {
+              "name": {
+                "value": "47分"
+              }
+            },
+            {
+              "name": {
+                "value": "四十七分"
+              }
+            },
+            {
+              "name": {
+                "value": "48"
+              }
+            },
+            {
+              "name": {
+                "value": "48分"
+              }
+            },
+            {
+              "name": {
+                "value": "四十八分"
+              }
+            },
+            {
+              "name": {
+                "value": "49"
+              }
+            },
+            {
+              "name": {
+                "value": "49分"
+              }
+            },
+            {
+              "name": {
+                "value": "四十九分"
+              }
+            },
+            {
+              "name": {
+                "value": "50"
+              }
+            },
+            {
+              "name": {
+                "value": "50分"
+              }
+            },
+            {
+              "name": {
+                "value": "五十分"
+              }
+            },
+            {
+              "name": {
+                "value": "51"
+              }
+            },
+            {
+              "name": {
+                "value": "51分"
+              }
+            },
+            {
+              "name": {
+                "value": "五十一分"
+              }
+            },
+            {
+              "name": {
+                "value": "52"
+              }
+            },
+            {
+              "name": {
+                "value": "52分"
+              }
+            },
+            {
+              "name": {
+                "value": "五十二分"
+              }
+            },
+            {
+              "name": {
+                "value": "53"
+              }
+            },
+            {
+              "name": {
+                "value": "53分"
+              }
+            },
+            {
+              "name": {
+                "value": "五十三分"
+              }
+            },
+            {
+              "name": {
+                "value": "54"
+              }
+            },
+            {
+              "name": {
+                "value": "54分"
+              }
+            },
+            {
+              "name": {
+                "value": "五十四分"
+              }
+            },
+            {
+              "name": {
+                "value": "55"
+              }
+            },
+            {
+              "name": {
+                "value": "55分"
+              }
+            },
+            {
+              "name": {
+                "value": "五十五分"
+              }
+            },
+            {
+              "name": {
+                "value": "56"
+              }
+            },
+            {
+              "name": {
+                "value": "56分"
+              }
+            },
+            {
+              "name": {
+                "value": "五十六分"
+              }
+            },
+            {
+              "name": {
+                "value": "57"
+              }
+            },
+            {
+              "name": {
+                "value": "57分"
+              }
+            },
+            {
+              "name": {
+                "value": "五十七分"
+              }
+            },
+            {
+              "name": {
+                "value": "58"
+              }
+            },
+            {
+              "name": {
+                "value": "58分"
+              }
+            },
+            {
+              "name": {
+                "value": "五十八分"
+              }
+            },
+            {
+              "name": {
+                "value": "59"
+              }
+            },
+            {
+              "name": {
+                "value": "59分"
+              }
+            },
+            {
+              "name": {
+                "value": "五十九分"
+              }
+            },
+            {
+              "name": {
+                "value": "60"
+              }
+            },
+            {
+              "name": {
+                "value": "60分"
+              }
+            },
+            {
+              "name": {
+                "value": "六十分"
+              }
+            },
+            {
+              "name": {
+                "value": "90"
+              }
+            },
+            {
+              "name": {
+                "value": "90分"
+              }
+            },
+            {
+              "name": {
+                "value": "九十分"
+              }
+            },
+            {
+              "name": {
+                "value": "120"
+              }
+            },
+            {
+              "name": {
+                "value": "120分"
+              }
+            },
+            {
+              "name": {
+                "value": "百二十分"
+              }
+            },
+            {
+              "name": {
+                "value": "ゼロ"
+              }
+            },
+            {
+              "name": {
+                "value": "なし"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "dialog": {
+      "intents": [
+        {
+          "name": "RecordFeedingIntent",
+          "delegationStrategy": "SKILL_RESPONSE",
+          "confirmationRequired": false,
+          "prompts": {},
+          "slots": [
+            {
+              "name": "amountMl",
+              "type": "AMOUNT_TEXT",
+              "elicitationRequired": true,
+              "confirmationRequired": false,
+              "prompts": {
+                "elicitation": "Elicit.Slot.Feeding.amountMl"
+              }
+            }
+          ]
+        },
+        {
+          "name": "RecordExpressedMilkIntent",
+          "delegationStrategy": "SKILL_RESPONSE",
+          "confirmationRequired": false,
+          "prompts": {},
+          "slots": [
+            {
+              "name": "amountMl",
+              "type": "AMOUNT_TEXT",
+              "elicitationRequired": true,
+              "confirmationRequired": false,
+              "prompts": {
+                "elicitation": "Elicit.Slot.Expressed.amountMl"
+              }
+            }
+          ]
+        },
+        {
+          "name": "RecordPumpingIntent",
+          "delegationStrategy": "SKILL_RESPONSE",
+          "confirmationRequired": false,
+          "prompts": {},
+          "slots": [
+            {
+              "name": "amountMl",
+              "type": "AMOUNT_TEXT",
+              "elicitationRequired": true,
+              "confirmationRequired": false,
+              "prompts": {
+                "elicitation": "Elicit.Slot.Pumping.amountMl"
+              }
+            }
+          ]
+        },
+        {
+          "name": "RecordBreastIntent",
+          "delegationStrategy": "SKILL_RESPONSE",
+          "confirmationRequired": false,
+          "prompts": {},
+          "slots": [
+            {
+              "name": "leftMin",
+              "type": "MINUTES_TEXT",
+              "elicitationRequired": false,
+              "confirmationRequired": false,
+              "prompts": {
+                "elicitation": "Elicit.Slot.Breast.leftMin"
+              }
+            },
+            {
+              "name": "rightMin",
+              "type": "MINUTES_TEXT",
+              "elicitationRequired": false,
+              "confirmationRequired": false,
+              "prompts": {
+                "elicitation": "Elicit.Slot.Breast.rightMin"
+              }
+            }
+          ]
+        },
+        {
+          "name": "RecordDiaperIntent",
+          "delegationStrategy": "SKILL_RESPONSE",
+          "confirmationRequired": false,
+          "prompts": {},
+          "slots": [
+            {
+              "name": "diaperKind",
+              "type": "DIAPER_KIND",
+              "elicitationRequired": true,
+              "confirmationRequired": false,
+              "prompts": {
+                "elicitation": "Elicit.Slot.Diaper.diaperKind"
+              }
+            }
+          ]
+        }
+      ],
+      "delegationStrategy": "SKILL_RESPONSE"
+    },
+    "prompts": [
+      {
+        "id": "Elicit.Slot.Feeding.amountMl",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "ミルクは何ミリですか？"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.Slot.Diaper.diaperKind",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "おしっこ、うんち、両方の、どれですか？"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.Slot.Expressed.amountMl",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "搾母乳は何ミリですか？"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.Slot.Pumping.amountMl",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "何ミリ搾りましたか？"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.Slot.Breast.leftMin",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "左は何分ですか？"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.Slot.Breast.rightMin",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "右は何分ですか？"
+          }
+        ]
+      }
+    ]
+  }
+}

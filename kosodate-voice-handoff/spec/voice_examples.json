@@ -13,7 +13,7 @@
     {
       "id": "V-01-A",
       "platform": "alexa",
-      "phrase": "アレクサ、こそだて きろくを開いて。ミルクを120ミリ記録して",
+      "phrase": "アレクサ、育児記録を開いて。ミルクを120ミリ記録して",
       "intent": "RecordFeedingIntent",
       "slots": {"amountMl": "120"},
       "request": {"eventType": "feeding", "details": {"feedingMode": "formula", "amountMl": 120}}

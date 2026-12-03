@@ -40,13 +40,12 @@ npm run deploy     # 本番デプロイ（下の「初回の設定」の後に�
 ## 初回の設定（有料プラン・支払い方法の登録は不要）
 
 1. **Firestore 用サービスアカウント**：Google Cloud の IAM で Firebase と同じプロジェクトに `kosodate-voice-worker` を作り、ロールは **Cloud Datastore ユーザー**（`roles/datastore.user`）だけにする。既存の `firebase-adminsdk` の鍵は流用しない。鍵（JSON）を作り、手順 3 で Secret に入れたら JSON ファイルは削除する。
-2. **Cloudflare**：無料アカウントで `npx wrangler login`。`wrangler.jsonc` の `vars.FIREBASE_PROJECT_ID` に Firebase のプロジェクト ID を書く（秘密ではない）。
+2. **Cloudflare**：無料アカウントで `npx wrangler login`。`wrangler.jsonc` の `account_id`（`npx wrangler whoami` で確認）と `vars.FIREBASE_PROJECT_ID` を書く（どちらも秘密ではない）。
 3. **Secret**（値は対話入力。シェル履歴に残らない）:
    ```bash
-   node scripts/issue-credential.mjs signing-key   # 表示された値を次で貼る
-   npx wrangler secret put TOKEN_SIGNING_KEY
+   node -e 'process.stdout.write(require("crypto").randomBytes(48).toString("base64url"))' | npx wrangler secret put TOKEN_SIGNING_KEY
    npx wrangler secret put GOOGLE_CLIENT_EMAIL    # JSON の client_email
-   npx wrangler secret put GOOGLE_PRIVATE_KEY     # JSON の private_key を \n を含む 1 行のまま（前後の " は除く）
+   node -e 'process.stdout.write(require(process.argv[1]).private_key)' key.json | npx wrangler secret put GOOGLE_PRIVATE_KEY
    ```
 4. **端末トークン**（夫婦それぞれ。`../siri/SHORTCUT_BUILD_GUIDE.md` の 0 章）:
    ```bash
@@ -65,6 +64,9 @@ npm run deploy     # 本番デプロイ（下の「初回の設定」の後に�
 | 作業 | 方法 |
 |---|---|
 | 使用量の確認 | Cloudflare の Workers Metrics（Free は 100,000 リクエスト/日、CPU 10ms/リクエスト）と Firestore の使用量（PWA と合算） |
+| Alexa のクライアントシークレットを再発行 | `node scripts/issue-credential.mjs rotate-alexa-secret --id alexa-home` → `VOICE_CLIENTS_JSON` を反映 → Developer Console のアカウントリンクに新しい値を入れる |
+| Alexa 連携を止める | `node scripts/issue-credential.mjs revoke-alexa --id alexa-home` → `VOICE_CLIENTS_JSON` を反映（再連携は表示された新しい連携コードで） |
+| Cloudflare アカウントを移す | 新アカウントで `wrangler login` → `account_id` を変更 → `npm run deploy` → Secret 4 つを入れ直す（`TOKEN_SIGNING_KEY` は新規生成、Google の鍵は新しく発行、`VOICE_CLIENTS_JSON` は手元のファイル）→ ショートカットの URL、`alexa/lambda/config.js`、アカウントリンクの URI を変更 → Alexa を再連携 → 古い Worker と鍵を削除。Siri のトークンはそのまま使える |
 | iPhone を紛失した | `node scripts/issue-credential.mjs rotate-siri --id …`、または該当エントリに `"disabled": true` → `npx wrangler secret put VOICE_CLIENTS_JSON < voice-clients.local.json` |
 | サービスアカウント鍵の入れ替え（年 1 回目安・漏えい時は即時） | 新しい鍵を作成 → `GOOGLE_PRIVATE_KEY` / `GOOGLE_CLIENT_EMAIL` を入れ直す → 動作確認 → 古い鍵を Google Cloud で削除 |
 | 音声で作った記録 | PWA の通常の記録として表示・訂正・無効化できる。ドキュメント ID は `voice_` で始まる |

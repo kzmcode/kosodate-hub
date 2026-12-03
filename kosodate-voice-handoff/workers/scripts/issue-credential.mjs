@@ -6,6 +6,7 @@
 //   node scripts/issue-credential.mjs alexa --id alexa-home --family <familyId> --child <childId> --recorder <uid> --redirect <AlexaRedirectURL> [--redirect ...]
 //   node scripts/issue-credential.mjs signing-key
 //   node scripts/issue-credential.mjs rotate-siri  --id siri-papa     （同じ設定でトークンだけ再発行）
+//   node scripts/issue-credential.mjs rotate-alexa-secret --id alexa-home （OAuth client secret だけ再発行）
 //   node scripts/issue-credential.mjs revoke-alexa --id alexa-home    （generation を上げて全トークン失効）
 //
 // 反映: npx wrangler secret put VOICE_CLIENTS_JSON < voice-clients.local.json
@@ -98,6 +99,19 @@ switch (cmd) {
     show(`Alexa アカウントリンク (${b.id})`, [
       `連携コード（Alexa アプリの連携画面で入力）: ${code}`,
       `Developer Console > アカウントリンク > クライアントID: ${clientId}`,
+      `Developer Console > アカウントリンク > クライアントシークレット: ${secret}`,
+    ]);
+    break;
+  }
+  case 'rotate-alexa-secret': {
+    // クライアントシークレットだけを再発行する（クライアントID・連携コード・発行済みトークンはそのまま）
+    const c = doc.clients.find((x) => x.id === need('id') && x.kind === 'alexa');
+    if (!c) { console.error('該当する alexa クライアントがありません'); process.exit(1); }
+    const secret = b64url(32);
+    c.oauthClientSecretSha256 = sha(secret);
+    save(doc);
+    show(`Alexa クライアントシークレットを再発行 (${c.id})。反映した時点で古いシークレットは使えなくなります`, [
+      `Developer Console > アカウントリンク > クライアントID: ${c.oauthClientId}`,
       `Developer Console > アカウントリンク > クライアントシークレット: ${secret}`,
     ]);
     break;

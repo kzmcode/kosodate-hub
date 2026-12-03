@@ -1,6 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kosodate-voice-api",
+  // デプロイ先の Cloudflare アカウント（秘密ではない）。別アカウントの API トークンが環境にあっても誤デプロイしない
+  "account_id": "45a8b9a26c6dd7e2251abed16795062b",
   "main": "src/index.ts",
   "compatibility_date": "2026-10-01",
   // 無料の workers.dev URL のみ。独自ドメイン・KV・D1 は使わない

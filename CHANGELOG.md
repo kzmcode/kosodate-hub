@@ -11,6 +11,13 @@
   - iPhone の Siri ショートカット: ミルク、母乳（左右の分）、搾母乳、搾乳、おむつ、沐浴、吐いた、寝た・起きた、直近の記録の照会
   - Alexa スキル（呼び出し名「育児記録」）。アカウントリンクで連携し、共用の Echo からの記録は実施者を「未確認」として保存する
 - 確認: Worker の単体・契約テスト 32 件、エミュレータ結合テスト 20 件、Alexa スキルのテスト 16 件すべて合格。Siri と Alexa（アプリ・Echo）の実機で記録・照会を確認
+- 依存パッケージの脆弱性を修正した（2026-12-05・12-12 の監査分）
+  - PR #2 を取り込み: gas の lockfile 更新（hono、fast-uri、qs、body-parser、ip-address）と `zod` ^4.6.6・`gaxios` ^7.3.1 の overrides、web の re2js・fast-uri・serialize-javascript 更新と `glob` ^14.0.7 の override
+  - `websocket-driver` 0.7.5 → 0.8.3（web、e2e、rules-tests。GHSA-c4gv-fww2-jp3r ほか 8 件）
+  - `cross-spawn` 7.0.6 → 7.1.2（gas。GHSA-ghv9-86vm-4v8m ほか 3 件）
+  - `terser` 5.51.2 → 5.51.4（web。GHSA-6jpm-p5cq-9q44）
+  - `wrangler` 4.160.1 → 4.173.1、`miniflare` 5.20261110.1-beta → 5.20261208.1、`ws` 8.21.0 → 8.23.1（kosodate-voice-handoff/workers。GHSA-37g9-w4hg-h9qr）
+- 確認: 各パッケージで `npm audit` 0 件。gas と web の typecheck・test・build、workers の `check`・`test`・`wrangler deploy --dry-run`、`rules-tests`（75 件）、`e2e`（52 件）、`gas run test:emu`（48 件）すべて合格
 
 ## v0.4.1（2026-11-21）
 

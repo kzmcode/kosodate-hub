@@ -22,7 +22,11 @@
     "braces": "file:vendor/braces"
   },
   "overrides": {
-    "braces": "$braces"
+    "braces": "$braces",
+    "googleapis-common": {
+      "gaxios": "^7.3.1"
+    },
+    "zod": "^4.6.6"
   },
   "engines": {
     "node": "^22.23.4 || ^24.22.1 || ^26.12.1"

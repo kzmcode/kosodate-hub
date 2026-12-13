@@ -8,7 +8,7 @@
     "test:watch": "vitest"
   },
   "devDependencies": {
-    "firebase": "^11.0.0",
+    "firebase": "^13.5.0",
     "vitest": "^5.0.3",
     "vite": "^8.3.3"
   },

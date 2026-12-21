@@ -18,6 +18,10 @@
   - `terser` 5.51.2 → 5.51.4（web。GHSA-6jpm-p5cq-9q44）
   - `wrangler` 4.160.1 → 4.173.1、`miniflare` 5.20261110.1-beta → 5.20261208.1、`ws` 8.21.0 → 8.23.1（kosodate-voice-handoff/workers。GHSA-37g9-w4hg-h9qr）
 - 確認: 各パッケージで `npm audit` 0 件。gas と web の typecheck・test・build、workers の `check`・`test`・`wrangler deploy --dry-run`、`rules-tests`（75 件）、`e2e`（52 件）、`gas run test:emu`（48 件）すべて合格
+- 依存パッケージの脆弱性を修正した（2026-12-21 の監査分）
+  - `vite` 8.3.3 → 8.4.4（e2e、gas、rules-tests。GHSA-p4f5-76q4-ffq7、critical）。e2e と rules-tests は範囲を ^8.4.4 に変更、gas は lockfile の再解決
+  - `semver` 7.8.5 → 7.8.6（gas）、6.3.1 → 6.3.2（web）（GHSA-rfgr-cjwv-66j6、moderate）。lockfile の再解決
+- 確認: `npm audit` は e2e 3→0、gas 8→0、rules-tests 3→0、web 78→0 件。gas と web の typecheck・test・build、`rules-tests`（75 件）、`e2e`（52 件）、`gas run test:emu`（48 件）すべて合格
 
 ## v0.4.1（2026-11-21）
 

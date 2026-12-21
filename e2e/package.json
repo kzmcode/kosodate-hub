@@ -9,8 +9,8 @@
   },
   "devDependencies": {
     "firebase": "^11.0.0",
-    "vitest": "^5.0.3",
-    "vite": "^8.3.3"
+    "vite": "^8.4.4",
+    "vitest": "^5.0.3"
   },
   "overrides": {
     "@grpc/grpc-js": "^1.14.5"

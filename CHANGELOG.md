@@ -22,6 +22,9 @@
   - `vite` 8.3.3 → 8.4.4（e2e、gas、rules-tests。GHSA-p4f5-76q4-ffq7、critical）。e2e と rules-tests は範囲を ^8.4.4 に変更、gas は lockfile の再解決
   - `semver` 7.8.5 → 7.8.6（gas）、6.3.1 → 6.3.2（web）（GHSA-rfgr-cjwv-66j6、moderate）。lockfile の再解決
 - 確認: `npm audit` は e2e 3→0、gas 8→0、rules-tests 3→0、web 78→0 件。gas と web の typecheck・test・build、`rules-tests`（75 件）、`e2e`（52 件）、`gas run test:emu`（48 件）すべて合格
+- 依存パッケージの脆弱性を修正した（2026-12-26 の監査分）
+  - `hono` 4.13.23 → 4.13.28（gas。GHSA-fchq-xxfc-3c5m、low）。`npm update hono` で lockfile を再解決
+- 確認: gas の `npm audit` 4→0 件。gas の typecheck・test（153 件）・build 合格
 
 ## v0.4.1（2026-11-21）
 

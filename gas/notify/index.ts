@@ -10,8 +10,8 @@ import { sendToUser } from './fcm';
 import { sweepStaleDeletionLocks } from '../account/locks';
 import { sweepDayCounters } from '../core/ratelimit';
 import {
-  LEASE_MS, MAX_ATTEMPTS, NOTIFY_TEXT, RETRY_DELAY_MS, decideDelivery, handoverJobId, reminderDueMs, scheduleJobId,
-  textFor, urlFor, type QuietHours,
+  LEASE_MS, MAX_ATTEMPTS, NOTIFY_TEXT, RETRY_DELAY_MS, decideDelivery, feedingJobId, feedingReminderOf, feedingText,
+  handoverJobId, isFeedingDue, reminderDueMs, scheduleJobId, textFor, urlFor, type FeedingReminder, type QuietHours,
 } from './quiet';
 
 type JobDraft = Omit<NotificationJob, 'createdAt' | 'updatedAt'>;
@@ -102,6 +102,39 @@ function syncSchedule(db: Firestore, familyId: string, scheduleId: string, nowMs
   return { action, created };
 }
 
+/** 最後の授乳（PWA の「最終授乳」と同じ条件。搾乳は含まない）。 */
+function latestFeeding(db: Firestore, familyId: string, childId: string): { id: string; occurredMs: number } | null {
+  const d = db.collection(`families/${familyId}/children/${childId}/events`)
+    .where('type', '==', 'feeding').where('status', '==', 'active').orderBy('occurredAt', 'desc').limit(1).get().docs[0];
+  return d ? { id: d.id, occurredMs: (d.get('occurredAt') as Timestamp).toMillis() } : null;
+}
+
+/** 1 家族分：最後の授乳から各自の指定時間が過ぎていれば、ジョブを（無ければ）作成する。作成数を返す。 */
+export function ensureFeedingJobs(db: Firestore, familyId: string, now: Date): number {
+  const uids = activeMemberUids(db, familyId);
+  if (uids.length === 0) return 0;
+  const targets = db.getAll(...uids.map((u) => db.doc(`users/${u}`)))
+    .map((u) => ({ uid: u.id, reminder: feedingReminderOf(u.get('settings')) }))
+    .filter((t) => t.reminder.enabled);
+  if (targets.length === 0) return 0; // 使う人がいない家族では記録を読まない
+  let created = 0;
+  for (const child of db.collection(`families/${familyId}/children`).get().docs) {
+    const last = latestFeeding(db, familyId, child.id);
+    if (!last) continue;
+    for (const { uid, reminder: { minutes } } of targets) {
+      if (!isFeedingDue(last.occurredMs, minutes, now.getTime())) continue;
+      const ok = createJob(db, feedingJobId(last.id, last.occurredMs, minutes, uid), {
+        familyId, type: 'feedingReminder', priority: 'normal', recipientUid: uid,
+        dueAt: Timestamp.fromMillis(last.occurredMs + minutes * 60000), status: 'pending', attempts: 0,
+        relatedKind: 'event', relatedId: last.id, relatedRevision: 1,
+        startAt: Timestamp.fromMillis(last.occurredMs), childId: child.id, reminderMinutes: minutes,
+      });
+      if (ok) created++;
+    }
+  }
+  return created;
+}
+
 /**
  * 管理者移譲の提案を相手へ通知する（定型文のみ）。ジョブ ID は提案時刻ごとに決定的（再提案は別ジョブ）。
  * 静穏時間・通知設定に関わらず即時送信を試みる。失敗しても例外は投げない（ジョブは pending のまま 5 分毎のトリガーが再試行）。
@@ -166,6 +199,11 @@ function evaluate(db: Firestore, platform: Platform, jobKey: string, j: Notifica
     const pend = fam.get('pendingOwnerTransfer') as { toUid?: string; expiresAt?: Timestamp } | null | undefined;
     if (!pend || pend.toUid !== j.recipientUid) return { status: 'skipped', note: 'related-closed' };
     if (!pend.expiresAt || pend.expiresAt.toMillis() <= now.getTime()) return { status: 'skipped', note: 'expired' };
+  } else if (j.relatedKind === 'event') {
+    // 次の授乳・訂正・削除・設定変更があれば送らない
+    const last = latestFeeding(db, j.familyId, j.childId!);
+    if (!last || last.id !== j.relatedId || last.occurredMs !== j.startAt?.toMillis()) return { status: 'skipped', note: 'feeding-changed' };
+    if (feedingReminderOf(user.get('settings')).minutes !== j.reminderMinutes) return { status: 'skipped', note: 'setting-changed' };
   } else {
     const s = db.doc(`families/${j.familyId}/schedules/${j.relatedId}`).get().data() as Schedule | undefined;
     if (!s) return { status: 'skipped', note: 'related-missing' };
@@ -174,13 +212,16 @@ function evaluate(db: Firestore, platform: Platform, jobKey: string, j: Notifica
     if (s.startAt.toMillis() <= now.getTime()) return { status: 'skipped', note: 'already-started' };
   }
 
-  const settings = user.get('settings') as { notify?: Record<string, boolean>; quietHours?: QuietHours } | undefined;
-  const type = j.type === 'scheduleReminder' ? 'scheduleReminder' : j.type === 'ownerTransfer' ? 'ownerTransfer' : 'handover';
+  const settings = user.get('settings') as { notify?: Record<string, boolean>; quietHours?: QuietHours; feedingReminder?: Partial<FeedingReminder> } | undefined;
+  const type = j.type;
   const d = decideDelivery({ type, priority: j.priority, startMs: j.startAt?.toMillis() }, settings, now);
   if (d.status === 'skipped') return d;
   if (d.status === 'defer') return d;
 
-  const r = sendToUser(db, platform, j.recipientUid, textFor(type, j.priority), { type: j.type, url: urlFor(type, j.relatedId), jobId: jobKey }, jobKey);
+  const text = type === 'feedingReminder'
+    ? feedingText(j.reminderMinutes!, now.getTime() - j.startAt!.toMillis())
+    : textFor(type, j.priority);
+  const r = sendToUser(db, platform, j.recipientUid, text, { type: j.type, url: urlFor(type, j.relatedId), jobId: jobKey }, jobKey);
   if (r.devices === 0) return { status: 'skipped', note: 'no-device' };
   if (r.sent > 0) return { status: 'sent', note: 'ok' };
   if (r.retryable) return { status: 'retry', note: 'send-failed' };
@@ -360,6 +401,17 @@ function sweep(db: Firestore, platform: Platform, startedMs: number, now: Date):
   return created;
 }
 
+/** 授乳リマインド。指定時刻からの遅れを抑えるため、スイープと違って毎回（5 分毎）実行する。 */
+function sweepFeeding(db: Firestore, platform: Platform, startedMs: number, now: Date): number {
+  let created = 0;
+  for (const fam of db.collection('families').where('status', '==', 'active').get().docs) {
+    if (Date.now() - startedMs > DISPATCH_BUDGET_MS) break;
+    try { created += ensureFeedingJobs(db, fam.id, now); }
+    catch (e) { platform.log('error', 'feeding reminder failed', { familyId: fam.id, name: (e as Error).name }); }
+  }
+  return created;
+}
+
 export function runDispatch(): DispatchResult {
   const db = getDb();
   const platform = getPlatform();
@@ -385,6 +437,9 @@ export function runDispatch(): DispatchResult {
     try { res.swept = sweep(db, platform, startedMs, new Date()); }
     catch (e) { platform.log('error', 'sweep failed', { name: (e as Error).name }); }
   }
+
+  try { res.swept += sweepFeeding(db, platform, startedMs, new Date()); }
+  catch (e) { platform.log('error', 'feeding sweep failed', { name: (e as Error).name }); }
 
   const qs = db.collection('notificationJobs')
     .where('status', '==', 'pending').where('dueAt', '<=', Timestamp.now()).orderBy('dueAt').limit(100).get();

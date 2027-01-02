@@ -245,6 +245,24 @@ describe('通知', () => {
     const r2 = await testCall('runDispatch');
     expect(r2.sent).toBe(0);
   });
+
+  it('runDispatch: 授乳から指定時間が過ぎたら、設定をオンにした人だけに 1 回送る', async () => {
+    await setDoc(doc(B.db, 'users', B.uid), { settings: { ...NO_QUIET, feedingReminder: { enabled: true, minutes: 60, ignoreQuietHours: false } } }, { merge: true });
+    const occurredAt = Timestamp.fromMillis(Date.now() - 62 * 60_000);
+    const id = crypto.randomUUID();
+    await setDoc(doc(O.db, 'families', familyId, 'children', childId, 'events', id), {
+      schemaVersion: 1, childId, type: 'feeding', occurredAt, recordedAt: Timestamp.now(),
+      createdAt: serverTimestamp(), updatedAt: serverTimestamp(), createdBy: O.uid, updatedBy: O.uid, caregiverUid: O.uid,
+      payload: { method: 'formula', consumedMl: 120 }, revision: 1, status: 'active',
+    });
+    const r = await testCall('runDispatch');
+    expect(r.swept).toBe(1);
+    const job = await restGet(PROJECT, `notificationJobs/feeding_${id}_${occurredAt.toMillis()}_60_${B.uid}`);
+    expect(strVal(job, 'recipientUid')).toBe(B.uid);
+    expect(strVal(job, 'status')).toBe('sent');
+    expect((await testCall('runDispatch')).swept).toBe(0);
+    await setDoc(doc(B.db, 'users', B.uid), { settings: { feedingReminder: { enabled: false } } }, { merge: true });
+  });
 });
 
 describe('回数制限 (DISABLE_RATE_LIMIT なしの別プロセス)', () => {

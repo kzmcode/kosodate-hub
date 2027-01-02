@@ -7,6 +7,14 @@ vi.mock('../lib/db', () => ({ paths: {}, useDocument: vi.fn() }));
 
 import { DEFAULT_SETTINGS, mergeSettings } from './UserSettingsContext';
 
+describe('feeding reminder settings', () => {
+  it('is off with 3 hours by default and keeps saved values', () => {
+    expect(mergeSettings({}).feedingReminder).toEqual({ enabled: false, minutes: 180, ignoreQuietHours: false });
+    const saved = { enabled: true, minutes: 150, ignoreQuietHours: true };
+    expect(mergeSettings({ feedingReminder: saved }).feedingReminder).toEqual(saved);
+  });
+});
+
 describe('home layout settings', () => {
   it('upgrades the previous standard layout and retains hidden sections', () => {
     const homeItems: UserSettings['homeItems'] = [

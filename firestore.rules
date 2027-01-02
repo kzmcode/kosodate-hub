@@ -148,7 +148,7 @@ service cloud.firestore {
     // ---------------------------------------------------------------
     function settingsOk(s) {
       return s is map
-        && s.keys().hasOnly(['theme', 'quietHours', 'notify', 'homeItems', 'quickRecordTypes'])
+        && s.keys().hasOnly(['theme', 'quietHours', 'notify', 'feedingReminder', 'homeItems', 'quickRecordTypes'])
         && optEnum(s, 'theme', ['system', 'light', 'dark'])
         && (!('quietHours' in s) || (
               s.quietHours is map
@@ -164,6 +164,14 @@ service cloud.firestore {
               && optBool(s.notify, 'scheduleReminder')
               && optBool(s.notify, 'taskDue')
               && optBool(s.notify, 'dose')))
+        && (!('feedingReminder' in s) || (
+              s.feedingReminder is map
+              && s.feedingReminder.keys().hasOnly(['enabled', 'minutes', 'ignoreQuietHours'])
+              && optBool(s.feedingReminder, 'enabled')
+              && optBool(s.feedingReminder, 'ignoreQuietHours')
+              // 1〜6 時間、30 分刻み
+              && (!('minutes' in s.feedingReminder)
+                  || s.feedingReminder.minutes in [60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360])))
         && optListMax(s, 'homeItems', 7)
         && optListMax(s, 'quickRecordTypes', 6);
     }

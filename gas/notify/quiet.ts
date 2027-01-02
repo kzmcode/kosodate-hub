@@ -12,6 +12,33 @@ export interface QuietHours { enabled: boolean; start: string; end: string }
 export const DEFAULT_QUIET_HOURS: QuietHours = { enabled: true, start: '22:00', end: '07:00' };
 export const DEFAULT_NOTIFY = { handoverImportant: true, handoverNormal: false, scheduleReminder: true, taskDue: true, dose: true };
 
+// ---------- 授乳後のリマインド ----------
+export interface FeedingReminder { enabled: boolean; minutes: number; ignoreQuietHours: boolean }
+export const DEFAULT_FEEDING_REMINDER: FeedingReminder = { enabled: false, minutes: 180, ignoreQuietHours: false };
+/** 予定時刻をこれ以上過ぎて見つけた授乳には通知を作らない（設定をオンにした直後などの古い通知を防ぐ） */
+export const FEEDING_MAX_LATE_MS = 60 * 60 * 1000;
+
+/** 保存値を既定値で補う。時間が範囲外（1〜6 時間、30 分刻み以外）なら既定の 3 時間。 */
+export function feedingReminderOf(settings: { feedingReminder?: Partial<FeedingReminder> } | undefined | null): FeedingReminder {
+  const s = settings?.feedingReminder;
+  const m = s?.minutes;
+  const valid = typeof m === 'number' && m >= 60 && m <= 360 && m % 30 === 0;
+  return { enabled: s?.enabled === true, minutes: valid ? m : DEFAULT_FEEDING_REMINDER.minutes, ignoreQuietHours: s?.ignoreQuietHours === true };
+}
+
+/** 指定時間が経過し、かつ過ぎすぎていないか */
+export function isFeedingDue(occurredMs: number, minutes: number, nowMs: number): boolean {
+  const late = nowMs - (occurredMs + minutes * 60000);
+  return late >= 0 && late < FEEDING_MAX_LATE_MS;
+}
+
+/** 静穏時間の延期などで 30 分以上遅れた場合は「以上」を付ける */
+export function feedingText(minutes: number, elapsedMs: number): string {
+  const h = Math.floor(minutes / 60);
+  const over = elapsedMs - minutes * 60000 >= 30 * 60000;
+  return `前回の授乳から${h}時間${minutes % 60 ? `${minutes % 60}分` : ''}${over ? '以上' : ''}たちました`;
+}
+
 export function parseHm(s: unknown): number | null {
   if (typeof s !== 'string') return null;
   const m = /^(\d{1,2}):(\d{2})$/.exec(s);
@@ -71,9 +98,14 @@ export function scheduleJobId(scheduleId: string, dueMs: number, uid: string): s
   return `schedule_${safe(scheduleId)}_${dueMs}_${safe(uid)}`;
 }
 
-export type JobKind = 'handover' | 'scheduleReminder' | 'ownerTransfer';
+export function feedingJobId(eventId: string, occurredMs: number, minutes: number, uid: string): string {
+  return `feeding_${safe(eventId)}_${occurredMs}_${minutes}_${safe(uid)}`;
+}
 
-export function textFor(type: JobKind, priority: 'normal' | 'important'): string {
+export type JobKind = 'handover' | 'scheduleReminder' | 'ownerTransfer' | 'feedingReminder';
+
+/** 授乳リマインドの文言は時間を含むため feedingText を使う */
+export function textFor(type: Exclude<JobKind, 'feedingReminder'>, priority: 'normal' | 'important'): string {
   if (type === 'ownerTransfer') return NOTIFY_TEXT.ownerTransfer;
   if (type === 'scheduleReminder') return NOTIFY_TEXT.scheduleReminder;
   return priority === 'important' ? NOTIFY_TEXT.handoverImportant : NOTIFY_TEXT.handoverNormal;
@@ -81,6 +113,7 @@ export function textFor(type: JobKind, priority: 'normal' | 'important'): string
 
 export function urlFor(type: JobKind, relatedId: string): string {
   if (type === 'ownerTransfer') return '/more/family';
+  if (type === 'feedingReminder') return '/'; // ホームに最終授乳が出る
   return type === 'scheduleReminder' ? `/plans/schedules/${relatedId}` : `/plans/handovers/${relatedId}`;
 }
 
@@ -92,11 +125,17 @@ export type Decision =
 /** 本人設定と静穏時間から送信可否を決める（important は静穏時間の対象外＝functions 版と同じ）。 */
 export function decideDelivery(
   job: { type: JobKind; priority: 'normal' | 'important'; startMs?: number },
-  settings: { notify?: Partial<typeof DEFAULT_NOTIFY>; quietHours?: QuietHours } | undefined,
+  settings: { notify?: Partial<typeof DEFAULT_NOTIFY>; quietHours?: QuietHours; feedingReminder?: Partial<FeedingReminder> } | undefined,
   now: Date,
 ): Decision {
   // 管理者移譲の提案は設定・静穏時間に関わらず通知する（セキュリティ上の通知）
   if (job.type === 'ownerTransfer') return { status: 'send' };
+  if (job.type === 'feedingReminder') {
+    const f = feedingReminderOf(settings);
+    if (!f.enabled) return { status: 'skipped', note: 'user-disabled' };
+    const q = settings?.quietHours ?? DEFAULT_QUIET_HOURS;
+    return !f.ignoreQuietHours && isInQuietHours(now, q) ? { status: 'defer', until: nextQuietEnd(now, q) } : { status: 'send' };
+  }
   const notify = { ...DEFAULT_NOTIFY, ...(settings?.notify ?? {}) };
   const enabled = job.type === 'scheduleReminder' ? notify.scheduleReminder : job.priority === 'important' ? notify.handoverImportant : notify.handoverNormal;
   if (!enabled) return { status: 'skipped', note: 'user-disabled' };

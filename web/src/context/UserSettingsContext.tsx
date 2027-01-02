@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   theme: 'system',
   quietHours: { enabled: true, start: '22:00', end: '07:00' },
   notify: { handoverImportant: true, handoverNormal: true, scheduleReminder: true, taskDue: true, dose: true },
+  feedingReminder: { enabled: false, minutes: 180, ignoreQuietHours: false },
   homeItems: [
     { key: 'status', visible: true },
     { key: 'recent', visible: true },
@@ -38,6 +39,7 @@ export function mergeSettings(saved?: Partial<UserSettings> | null): UserSetting
     theme: s.theme ?? DEFAULT_SETTINGS.theme,
     quietHours: { ...DEFAULT_SETTINGS.quietHours, ...s.quietHours },
     notify: { ...DEFAULT_SETTINGS.notify, ...s.notify },
+    feedingReminder: { ...DEFAULT_SETTINGS.feedingReminder, ...s.feedingReminder },
     homeItems,
     quickRecordTypes: s.quickRecordTypes ?? DEFAULT_SETTINGS.quickRecordTypes,
   };

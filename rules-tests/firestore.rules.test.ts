@@ -240,6 +240,17 @@ describe('users', () => {
     await assertFails(updateDoc(doc(alice(), 'users/alice'), { settings: { notify: { dose: 'yes' } } }));
     await assertFails(updateDoc(doc(alice(), 'users/alice'), { settings: { unknown: 1 } }));
   });
+  it('validates the feeding reminder setting', async () => {
+    const save = (feedingReminder: unknown) => updateDoc(doc(alice(), 'users/alice'), { settings: { feedingReminder } });
+    await assertSucceeds(save({ enabled: true, minutes: 180, ignoreQuietHours: false }));
+    await assertSucceeds(save({ enabled: true, minutes: 60, ignoreQuietHours: true }));
+    await assertSucceeds(save({ enabled: false, minutes: 360, ignoreQuietHours: false }));
+    for (const minutes of [0, 30, 100, 390, -60, '180', null]) await assertFails(save({ enabled: true, minutes }));
+    await assertFails(save({ enabled: 'yes', minutes: 180 }));
+    await assertFails(save({ enabled: true, minutes: 180, ignoreQuietHours: 1 }));
+    await assertFails(save({ enabled: true, minutes: 180, extra: true }));
+    await assertFails(save(true));
+  });
   it('cannot change createdAt or add unknown fields', async () => {
     await assertFails(updateDoc(doc(alice(), 'users/alice'), { createdAt: Timestamp.now() }));
     await assertFails(updateDoc(doc(alice(), 'users/alice'), { isAdmin: true }));

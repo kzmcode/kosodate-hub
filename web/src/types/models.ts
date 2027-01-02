@@ -8,6 +8,7 @@ export interface UserSettings {
   theme: 'system' | 'light' | 'dark';
   quietHours: { enabled: boolean; start: string /* "22:00" */; end: string /* "07:00" */ };
   notify: { handoverImportant: boolean; handoverNormal: boolean; scheduleReminder: boolean; taskDue: boolean; dose: boolean };
+  feedingReminder: { enabled: boolean; minutes: number /* 60〜360、30 分刻み */; ignoreQuietHours: boolean };
   homeItems: { key: HomeItemKey; visible: boolean }[];   // 並び順＝配列順
   quickRecordTypes: QuickRecordKey[];                       // 表示する記録ボタン
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api, apiErrorMessage } from '../../lib/api';
 import { getFcmToken, isTrustedDevice } from '../../lib/firebase';
 import { useUserSettings } from '../../context';
-import { Button, Card, Field, TextInput, useToast } from '../../components';
+import { Button, Card, Field, Select, TextInput, useToast } from '../../components';
 import type { UserSettings } from '../../types/models';
 import { currentPlatform, getDeviceId } from '../../lib/device';
 import { SHARED_DEVICE_NOTIFY_MESSAGE, canEnableNotifications } from '../../lib/startup';
@@ -13,6 +13,11 @@ const NOTIFY_LABEL: Record<keyof Notify, string> = {
   handoverImportant: '重要な申し送り', handoverNormal: '通常の申し送り', scheduleReminder: '予定のリマインド（開始の約60分前）',
   taskDue: 'ToDo の期限', dose: '服薬の予定',
 };
+
+const FEEDING_OPTIONS = Array.from({ length: 11 }, (_, i) => {
+  const m = 60 + i * 30;
+  return { value: String(m), label: `${Math.floor(m / 60)}時間${m % 60 ? '30分' : ''}` };
+});
 
 function isIos(): boolean {
   return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -54,6 +59,7 @@ export function NotificationSection() {
   const shared = !canEnableNotifications(isTrustedDevice());
   const iosNeedsInstall = isIos() && !isStandalone();
   const q = settings.quietHours;
+  const f = settings.feedingReminder;
 
   return (
     <SubPage title="通知">
@@ -69,10 +75,28 @@ export function NotificationSection() {
       </Card>
 
       <Card className="stack">
+        <h2>授乳後のリマインド</h2>
+        <label className="acc-check">
+          <input type="checkbox" checked={f.enabled} onChange={() => save({ feedingReminder: { ...f, enabled: !f.enabled } })} />
+          <span>最後の授乳から時間がたったら通知する</span>
+        </label>
+        {f.enabled && (
+          <>
+            <Field label="通知までの時間">{(p) => <Select {...p} options={FEEDING_OPTIONS} value={String(f.minutes)} onChange={(v) => save({ feedingReminder: { ...f, minutes: Number(v) } })} />}</Field>
+            <label className="acc-check">
+              <input type="checkbox" checked={f.ignoreQuietHours} onChange={() => save({ feedingReminder: { ...f, ignoreQuietHours: !f.ignoreQuietHours } })} />
+              <span>静穏時間中も通知する</span>
+            </label>
+          </>
+        )}
+        <p className="small muted">母乳・ミルク・搾母乳の記録時刻から数えます（搾乳は含みません）。次の授乳を記録すると数え直します。通知は5分ほど遅れることがあります。この設定は自分だけに適用されます。</p>
+      </Card>
+
+      <Card className="stack">
         <h2>静穏時間</h2>
         <label className="acc-check">
           <input type="checkbox" checked={q.enabled} onChange={() => save({ quietHours: { ...q, enabled: !q.enabled } })} />
-          <span>静穏時間を使う（重要な申し送り以外は終了時刻まで保留）</span>
+          <span>静穏時間を使う（重要な申し送りなどを除き、終了時刻まで保留）</span>
         </label>
         {q.enabled && (
           <div className="ch-pair">

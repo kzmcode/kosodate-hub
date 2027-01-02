@@ -15,15 +15,26 @@ Cloud Functions の `onHandoverCreated` / `onScheduleWritten` / `dispatchNotific
 
 内部関数（G2 が `updateDoc` / `deleteDoc` から import して呼ぶ）: `syncScheduleReminderInternal(db, familyId, scheduleId)` と `cancelScheduleReminderInternal(db, familyId, scheduleId)`。
 
+## 授乳後のリマインド（`feedingReminder`）
+
+最後の授乳から、利用者が選んだ時間がたつと通知する。設定は `users/{uid}.settings.feedingReminder`（`enabled` 既定 false、`minutes` 60〜360 の 30 分刻みで既定 180、`ignoreQuietHours` 既定 false）。
+
+- 5分毎の `runDispatch()` が毎回、設定をオンにしたメンバーがいる家族だけ子どもごとの最後の授乳（`type=feeding`・`status=active`・`occurredAt` 降順 1 件。搾乳は含まない）を調べる。Firestore を見て判定するので、PWA・Siri・Alexa のどの記録も対象になり、Web や Worker からの呼び出しは不要。
+- `occurredAt + minutes` を過ぎていればジョブ `feeding_{eventId}_{occurredMs}_{minutes}_{uid}` を作る（`relatedKind: 'event'`）。60 分以上過ぎて見つけた授乳には作らない（オンにした直後の古い通知を防ぐ）。
+- 送信直前に最後の授乳と設定を確認し、次の授乳・訂正・削除があれば `skipped(feeding-changed)`、時間の設定が変わっていれば `skipped(setting-changed)`。
+- 静穏時間中は終了時刻まで延期し、そのとき再確認する。`ignoreQuietHours` なら静穏時間中も送る。
+- 文言は「前回の授乳から3時間たちました」。予定より 30 分以上遅れて送るときは「3時間以上たちました」。遷移先は `/`。
+
 ## 流れ
 
 1. **即時**: Web が申し送り作成後に `notifyHandoverCreated`。ジョブを作成し、受信者の `settings.notify` と静穏時間（Asia/Tokyo、既定 22:00〜07:00）を確認。静穏時間外なら同じリクエスト内で FCM 送信。静穏時間中の通常申し送りは `dueAt` を静穏終了時刻へ延期。**important は静穏時間でも送る**（functions 版と同じ）。
 2. **5分毎トリガー `dispatchNotifications`** → `runDispatch()`:
    - スイープ（約10分に1回）: 全 active family を列挙し（collectionGroup 不使用）、過去24時間に作成された open な申し送り（初版のみ）のジョブ欠落と、今後3時間以内に始まる planned な予定のリマインダ欠落を補完。
+   - 授乳後のリマインド（毎回）: 上記のとおりジョブを作成する。
    - `dueAt <= now` の pending ジョブを最大100件処理（lease 4分、attempts ≤ 3、再試行は5分後）。時間予算は約4.5分で、超えたら次回へ持ち越す。
    - 戻り値 `{ sent, skipped, failed, deferred, swept }` をログに出す。
 3. 送信前に家族・メンバー（退出済みには送らない）・関連項目（申し送りが open か／予定が変わっていないか）を再確認する。
-4. 文言は定型文のみ（「重要な申し送りがあります」「確認したい申し送りがあります」「近づいている予定があります」）。data は `{ type, url, jobId }`。子ども名・自由文・薬名は載せない。ログにもトークンや本文は出さない。
+4. 文言は定型文のみ（「重要な申し送りがあります」「確認したい申し送りがあります」「近づいている予定があります」、授乳後のリマインドは経過時間入りの定型文）。data は `{ type, url, jobId }`。子ども名・自由文・薬名は載せない。ログにもトークンや本文は出さない。
 5. 5分毎の実行では、約 6 時間に 1 回、前日以前の日次カウンタ（プロパティ `rld:*`）と 7 日以上残ったアカウント削除ロックも後始末する（[account](../account/README.md)）。
 6. FCM が `UNREGISTERED` / `INVALID_ARGUMENT`（HTTP 404 `NOT_FOUND` を含む）を返した端末は `devices` から削除する。
 

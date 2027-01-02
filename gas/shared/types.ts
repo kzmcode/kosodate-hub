@@ -7,6 +7,7 @@ export interface UserSettings {
   theme: 'system' | 'light' | 'dark';
   quietHours: { enabled: boolean; start: string; end: string };
   notify: { handoverImportant: boolean; handoverNormal: boolean; scheduleReminder: boolean; taskDue: boolean; dose: boolean };
+  feedingReminder?: { enabled: boolean; minutes: number; ignoreQuietHours: boolean };
   homeItems: { key: HomeItemKey; visible: boolean }[];
   quickRecordTypes: QuickRecordKey[];
 }
@@ -82,14 +83,15 @@ export interface Invite {
   expiresAt: Timestamp; status: 'active' | 'used' | 'revoked'; usedBy?: string | null; usedAt?: Timestamp | null; createdAt: Timestamp;
 }
 
-export type NotificationJobType = 'handover' | 'scheduleReminder' | 'ownerTransfer';
+export type NotificationJobType = 'handover' | 'scheduleReminder' | 'ownerTransfer' | 'feedingReminder';
 export interface NotificationJob {
   familyId: string; type: NotificationJobType; priority: 'normal' | 'important';
   recipientUid: string; dueAt: Timestamp;
   status: 'pending' | 'sent' | 'skipped' | 'failed';
   attempts: number; leaseUntil?: Timestamp | null;
-  relatedKind: 'handover' | 'schedule' | 'family'; relatedId: string; relatedRevision: number;
-  startAt?: Timestamp; // scheduleReminder のみ：予定開始時刻
+  relatedKind: 'handover' | 'schedule' | 'family' | 'event'; relatedId: string; relatedRevision: number;
+  startAt?: Timestamp; // scheduleReminder：予定開始時刻、feedingReminder：授乳時刻
+  childId?: string; reminderMinutes?: number; // feedingReminder のみ
   resultNote?: string; // 'no-device' 等の定型コードのみ
   createdAt: Timestamp; updatedAt: Timestamp;
 }

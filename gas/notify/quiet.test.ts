@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  NOTIFY_TEXT, decideDelivery, handoverJobId, isInQuietHours, minutesOfDayJst, nextQuietEnd, reminderDueMs, scheduleJobId, textFor, urlFor,
+  NOTIFY_TEXT, decideDelivery, feedingJobId, feedingReminderOf, feedingText, handoverJobId, isFeedingDue, isInQuietHours, minutesOfDayJst, nextQuietEnd, reminderDueMs, scheduleJobId, textFor, urlFor,
 } from './quiet';
 import { classifyFcmError, linkFor } from './fcm';
 
@@ -119,5 +119,36 @@ describe('ownerTransfer notification', () => {
     expect(q.urlFor('ownerTransfer', 'f1')).toBe('/more/family');
     const night = new Date('2026-01-01T15:30:00Z'); // JST 0:30
     expect(q.decideDelivery({ type: 'ownerTransfer', priority: 'important' }, { notify: { handoverImportant: false } }, night)).toEqual({ status: 'send' });
+  });
+});
+
+describe('授乳後のリマインド', () => {
+  const at = jst(2026, 10, 8, 12).getTime();
+  const min = 60000;
+  it('設定の既定値と不正値', () => {
+    const def = { enabled: false, minutes: 180, ignoreQuietHours: false };
+    expect(feedingReminderOf(undefined)).toEqual(def);
+    for (const minutes of [0, 30, 100, 390, NaN]) expect(feedingReminderOf({ feedingReminder: { enabled: true, minutes } }).minutes).toBe(180);
+    expect(feedingReminderOf({ feedingReminder: { enabled: true, minutes: 90, ignoreQuietHours: true } })).toEqual({ enabled: true, minutes: 90, ignoreQuietHours: true });
+  });
+  it('指定時間ちょうどから 60 分未満だけ対象', () => {
+    expect(isFeedingDue(at, 180, at + 180 * min - 1)).toBe(false);
+    expect(isFeedingDue(at, 180, at + 180 * min)).toBe(true);
+    expect(isFeedingDue(at, 180, at + 240 * min - 1)).toBe(true);
+    expect(isFeedingDue(at, 180, at + 240 * min)).toBe(false);
+  });
+  it('文言・遷移先・ジョブID', () => {
+    expect(feedingText(180, 184 * min)).toBe('前回の授乳から3時間たちました');
+    expect(feedingText(150, 150 * min)).toBe('前回の授乳から2時間30分たちました');
+    expect(feedingText(180, 600 * min)).toBe('前回の授乳から3時間以上たちました');
+    expect(urlFor('feedingReminder', 'e1')).toBe('/');
+    expect(feedingJobId('e/1', at, 180, 'u')).toBe(`feeding_e-1_${at}_180_u`);
+  });
+  it('静穏時間は延期し、個別設定があれば送る。オフなら送らない', () => {
+    const night = jst(2026, 10, 8, 23);
+    const job = { type: 'feedingReminder', priority: 'normal' } as const;
+    expect(decideDelivery(job, undefined, night)).toEqual({ status: 'skipped', note: 'user-disabled' });
+    expect(decideDelivery(job, { feedingReminder: { enabled: true } }, night)).toEqual({ status: 'defer', until: jst(2026, 10, 9, 7) });
+    expect(decideDelivery(job, { feedingReminder: { enabled: true, ignoreQuietHours: true } }, night)).toEqual({ status: 'send' });
   });
 });

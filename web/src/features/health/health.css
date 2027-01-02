@@ -17,6 +17,15 @@
 .hl-chart .line { stroke: var(--color-action-primary); fill: none; stroke-width: 2; }
 .hl-chart .dot { fill: var(--color-action-primary); }
 .hl-chart .axis { stroke: var(--color-border-strong); }
+.hl-chart .grid { stroke: var(--color-border); }
+.hl-chart .band { fill: var(--color-border-strong); opacity: 0.14; }
+.hl-chart .curve { stroke: var(--color-border-strong); fill: none; stroke-width: 0.6; }
+.hl-chart .curve--mid { stroke-width: 1.2; stroke-dasharray: 4 3; }
+.hl-chart .bar { fill: var(--color-action-primary); opacity: 0.75; }
+.hl-table .hl-nowrap { white-space: nowrap; }
+.hl-table .ch-btn { white-space: nowrap; padding-inline: var(--space-1); }
+.hl-figure { margin: 0; }
+.hl-rate { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hl-print-only { display: none; }
 @media print {
   .ch-topbar, .ch-nav, .ch-offline, .hl-noprint { display: none !important; }

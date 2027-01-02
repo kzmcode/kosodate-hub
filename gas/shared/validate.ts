@@ -338,6 +338,7 @@ export const KIND_DEFS: Record<DocKind, KindDef> = {
       nickname: { spec: { k: 'str' } },
       birthDate: dateStore(),
       dueDate: dateStore(),
+      sex: { spec: { k: 'enum', values: ['male', 'female'] }, null: 'store' },
       enabledRecordTypes: { spec: { k: 'enumArr', values: EVENT_TYPES } },
     },
   },

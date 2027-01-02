@@ -154,12 +154,14 @@ describe('web が送る updateDoc patch の null クリア', () => {
       ['handover', { expiresAt: null, status: 'resolved' }],
       ['contact', { phone: null, url: null, note: null }],
       ['medicalVisit', { observations: null, questions: null, clinicianInstructions: null, nextAction: null }],
-      ['child', { birthDate: null, dueDate: null }],
+      ['child', { birthDate: null, dueDate: null, sex: null }],
+      ['child', { sex: 'female' }],
     ];
     for (const [k, p] of cases) expect(code(() => validateDocPatch(k, p)), k).toBe('ok');
   });
   it('required fields reject null', () => {
     expect(code(() => validateDocPatch('medication', { name: null }))).toBe('invalid-argument');
+    expect(code(() => validateDocPatch('child', { sex: 'other' }))).toBe('invalid-argument');
     expect(code(() => validateDocPatch('handover', { text: null }))).toBe('invalid-argument');
   });
 });

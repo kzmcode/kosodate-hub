@@ -16,7 +16,7 @@ export type QuickRecordKey = 'diaper' | 'feeding' | 'vomit' | 'sleep' | 'bath' |
 
 export interface Family { name: string; timezone: string; ownerUid: string; status: 'active' | 'deleting'; createdAt: Timestamp; memberCount: number; pendingOwnerTransfer?: { toUid: string; proposedBy: string; proposedAt: Timestamp; expiresAt: Timestamp } | null; }
 export interface Member { uid: string; role: Role; status: MemberStatus; joinedAt: Timestamp; displayName: string; }
-export interface Child { nickname: string; birthDate: string | null /* yyyy-MM-dd */; dueDate: string | null; status: 'active'; enabledRecordTypes: EventType[]; isSample?: boolean; revision: number; createdAt: Timestamp; updatedAt: Timestamp; }
+export interface Child { nickname: string; birthDate: string | null /* yyyy-MM-dd */; dueDate: string | null; sex?: 'male' | 'female' | null /* 発育曲線の選択に使う */; status: 'active'; enabledRecordTypes: EventType[]; isSample?: boolean; revision: number; createdAt: Timestamp; updatedAt: Timestamp; }
 
 export type EventType = 'feeding' | 'pumping' | 'diaper' | 'sleep_start' | 'sleep_end' | 'bath' | 'vomit'
   | 'temperature' | 'symptom' | 'growth' | 'medication_taken' | 'meal' | 'milestone' | 'memo';

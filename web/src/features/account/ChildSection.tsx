@@ -1,8 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, apiErrorMessage } from '../../lib/api';
 import { useFamily } from '../../context';
-import { Button, Card, ConflictNotice, Field, TextInput, useToast } from '../../components';
+import { Button, Card, ConflictNotice, Field, Select, TextInput, useToast } from '../../components';
 import { SubPage } from './SubPage';
+
+const SEX_OPTIONS = [{ value: '', label: '未登録' }, { value: 'male', label: '男の子' }, { value: 'female', label: '女の子' }];
 
 export function ChildSection() {
   const { familyId, childId, child } = useFamily();
@@ -10,12 +12,13 @@ export function ChildSection() {
   const [nickname, setNickname] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [dueDate, setDueDate] = useState('');
+  const [sex, setSex] = useState('');
   const [busy, setBusy] = useState(false);
   const [conflict, setConflict] = useState(false);
   const [error, setError] = useState('');
 
   const load = () => {
-    setNickname(child?.nickname ?? ''); setBirthDate(child?.birthDate ?? ''); setDueDate(child?.dueDate ?? '');
+    setNickname(child?.nickname ?? ''); setBirthDate(child?.birthDate ?? ''); setDueDate(child?.dueDate ?? ''); setSex(child?.sex ?? '');
     setConflict(false);
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -29,7 +32,7 @@ export function ChildSection() {
     try {
       await api.updateDoc({
         familyId: familyId!, kind: 'child', docId: childId!, expectedRevision: child!.revision,
-        patch: { nickname: nickname.trim(), birthDate: birthDate || null, dueDate: dueDate || null },
+        patch: { nickname: nickname.trim(), birthDate: birthDate || null, dueDate: dueDate || null, ...(sex !== (child!.sex ?? '') ? { sex: sex || null } : {}) },
       });
       toast.show('保存しました。');
     } catch (e) {
@@ -46,6 +49,7 @@ export function ChildSection() {
           <Field label="呼び名">{(p) => <TextInput {...p} required maxLength={50} value={nickname} onChange={(e) => setNickname(e.target.value)} />}</Field>
           <Field label="出生日" optional>{(p) => <TextInput {...p} type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />}</Field>
           <Field label="出産予定日" optional hint="出生日が確定したら出生日を入力してください">{(p) => <TextInput {...p} type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />}</Field>
+          <Field label="性別" optional hint="身長・体重のグラフに重ねる発育曲線（男の子用・女の子用）に使います">{({ id, describedBy }) => <Select id={id} aria-describedby={describedBy} value={sex} options={SEX_OPTIONS} onChange={setSex} />}</Field>
           {conflict && <ConflictNotice onShowLatest={load} onRetry={load} message="他の人が先に更新しました。最新の内容を確認してください。" />}
           {error && <p className="acc-err" role="alert">{error}</p>}
           <Button type="submit" variant="primary" loading={busy} disabled={!nickname.trim()}>保存</Button>

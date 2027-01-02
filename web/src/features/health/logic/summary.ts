@@ -100,14 +100,3 @@ export function summarizeByDay(
   }
   return dates.map((d) => map.get(d)!);
 }
-
-/** 成長グラフ用: 時系列の点（値のあるもののみ） */
-export function growthSeries(
-  events: { occurredAt: Date; payload: Record<string, unknown> }[],
-  key: 'heightCm' | 'weightGrams',
-): { t: number; v: number }[] {
-  return events
-    .filter((e) => typeof e.payload[key] === 'number')
-    .map((e) => ({ t: e.occurredAt.getTime(), v: e.payload[key] as number }))
-    .sort((a, b) => a.t - b.t);
-}

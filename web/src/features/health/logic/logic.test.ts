@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gramsToKgText, kgToGrams, validateCelsius, validateGrowth } from './units';
 import { lastDoseMap, lastDoseOf } from './dose';
-import { dateRange, growthSeries, lastNDays, summarizeByDay, type LogEvent } from './summary';
+import { dateRange, lastNDays, summarizeByDay, type LogEvent } from './summary';
 
 const dateOf = (d: Date) => d.toISOString().slice(0, 10);
 const dayStart = (s: string) => new Date(`${s}T00:00:00Z`);
@@ -71,13 +71,5 @@ describe('summary', () => {
     expect(r[1].sleepOpen).toBe(true);
     expect(r[1].vomitCount).toBe(1);
     expect(r[1].temperatures).toEqual([37.5]);
-  });
-  it('growth series', () => {
-    const s = growthSeries([
-      { occurredAt: new Date('2026-02-01'), payload: { weightGrams: 4000 } },
-      { occurredAt: new Date('2026-01-01'), payload: { weightGrams: 3000, heightCm: 50 } },
-    ], 'weightGrams');
-    expect(s.map((p) => p.v)).toEqual([3000, 4000]);
-    expect(growthSeries([{ occurredAt: new Date(), payload: {} }], 'heightCm')).toEqual([]);
   });
 });

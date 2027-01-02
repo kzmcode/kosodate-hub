@@ -180,3 +180,5 @@ Alexa スキル ────────┘
 [MIT License](LICENSE) © 2026 kzmcode
 
 `gas/vendor/braces` は上流の braces（MIT License）に修正を加えたもので、同梱の LICENSE に従います。
+
+発育曲線のデータ（`web/src/features/health/logic/growthCurveData.ts`）は、「[令和5年乳幼児身体発育調査](https://www.cfa.go.jp/policies/boshihoken/r5-nyuuyoujityousa)」（こども家庭庁）を加工して作成したものです（[公共データ利用規約 第1.0版](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)）。

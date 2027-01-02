@@ -240,6 +240,23 @@ describe('イベント', () => {
     expect(a.revision).toBe(3);
   });
 
+  it('growth の修正・削除・復元 (GrowthPage の GrowthSheet の形)', async () => {
+    const id = await createEvent(A, familyId, childId, { type: 'growth', occurredAt: new Date(), payload: { weightGrams: 3456, measurementPlace: '自宅' } });
+    const at = new Date(Date.now() - 86400000);
+    const r = await call(B, 'updateEvent', {
+      familyId, childId, eventId: id, expectedRevision: 1,
+      patch: { occurredAt: at.toISOString(), payload: { heightCm: 50.5, weightGrams: null, measurementPlace: null } },
+    });
+    expect(r.revision).toBe(2);
+    const d = (await getDoc(eventRef(A, familyId, childId, id))).data()!;
+    expect(d.payload).toEqual({ heightCm: 50.5 });
+    expect(d.occurredAt.toMillis()).toBe(at.getTime());
+    const e = await callErr(A, 'updateEvent', { familyId, childId, eventId: id, expectedRevision: 2, patch: { payload: { heightCm: null, weightGrams: null } } });
+    expect(e.code).toBe('invalid-argument');
+    const v = await call(A, 'setEventStatus', { familyId, childId, eventId: id, expectedRevision: 2, status: 'void' });
+    const a = await call(A, 'setEventStatus', { familyId, childId, eventId: id, expectedRevision: v.revision, status: 'active' });
+    expect(a.revision).toBe(4);
+  });
   it('クライアントからの event update/delete は拒否', async () => {
     await denied(clientUpdateDoc(eventRef(A, familyId, childId, ids.vomit), { note: 'x' }));
     await denied(clientDeleteDoc(eventRef(A, familyId, childId, ids.vomit)));
@@ -439,7 +456,8 @@ describe('健康・薬', () => {
     await call(A, 'updateDoc', { familyId, kind: 'vaccination', childId, docId: vac, expectedRevision: 1, patch: { status: 'administered', administeredDate: '2026-11-01' } });
     const ct = await createFamilyDoc(A, `families/${familyId}/contacts`, { name: '小児科', category: 'clinic', phone: '03-1111-2222' });
     await call(A, 'updateDoc', { familyId, kind: 'contact', docId: ct, expectedRevision: 1, patch: { name: '小児科', category: 'clinic', phone: null, url: 'https://example.com/c', note: 'メモ' } });
-    await call(A, 'updateDoc', { familyId, kind: 'child', docId: childId, expectedRevision: 1, patch: { nickname: 'はるき', birthDate: '2026-08-01', dueDate: null } });
+    await call(A, 'updateDoc', { familyId, kind: 'child', docId: childId, expectedRevision: 1, patch: { nickname: 'はるき', birthDate: '2026-08-01', dueDate: null, sex: 'male' } });
+    expect((await getDoc(doc(B.db, 'families', familyId, 'children', childId))).data()!.sex).toBe('male');
     await call(A, 'deleteDoc', { familyId, kind: 'contact', docId: ct, expectedRevision: 2 });
   });
 });

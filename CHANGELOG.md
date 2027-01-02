@@ -6,6 +6,8 @@
 
 ## 未リリース
 
+## v0.5.0（2027-01-02）
+
 - 音声での記録・照会を追加した（`kosodate-voice-handoff/`。PWA・GAS・Rules は変更なし）
   - Cloudflare Workers（Free）の音声 API。PWA と同じ形式で Firestore に保存し、記録者と実施者を区別する
   - iPhone の Siri ショートカット: ミルク、母乳（左右の分）、搾母乳、搾乳、おむつ、沐浴、吐いた、寝た・起きた、直近の記録の照会
